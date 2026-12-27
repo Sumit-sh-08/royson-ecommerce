@@ -1,26 +1,32 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-ivory: #F7F6F2;
+  --color-charcoal: #191919;
+  --color-stone-warm: #D6CFC4;
+  --color-navy: #1C2836;
+  --color-line: #E7E3DA;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-playfair), Georgia, serif;
 }
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+html { scroll-behavior: smooth; }
+body { background: #fff; color: #191919; font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+::selection { background: #1C2836; color: #fff; }
+:focus-visible { outline: 2px solid #1C2836; outline-offset: 2px; }
+/* Hero banner category links — matched to the reference site's computed
+   style: 24px GT America, white, 30px line height (Inter/system fallback
+   until/unless GT America webfonts are licensed and loaded). */
+.hero-banner-link {
+  font-family: "GT America", -apple-system, BlinkMacSystemFont, var(--font-inter), "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 28px;
+  line-height: 34px;
+  color: #FFFFFF;
 }
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+@media (min-width: 768px) {
+  .hero-banner-link { font-size: 38px; line-height: 44px; }
 }
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }

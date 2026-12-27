@@ -1,0 +1,5 @@
+import type { Metadata } from "next";
+import { InfoPage } from "@/components/ui/InfoPage";
+export const metadata: Metadata = { title: "Size Guide", description: "ROYSON size guide for suits, shirts, pants and chinos." };
+const ROWS: [string, string, string, string][] = [["38", "38", "32", "30"], ["40", "40", "34", "32"], ["42", "42", "36", "34"], ["44", "44", "38", "36"], ["46", "46", "40", "38"]];
+export default function Page() { return <InfoPage title="Size Guide" intro="All measurements in inches. Between sizes? Size up for tailored fits, down for relaxed fits."><div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr className="border-b border-line text-left text-xs tracking-wider text-neutral-500"><th className="py-3">SIZE</th><th>CHEST</th><th>WAIST</th><th>PANT / CHINO</th></tr></thead><tbody>{ROWS.map(([s, c, w, t]) => <tr key={s} className="border-b border-line"><td className="py-3">{s}</td><td>{c}</td><td>{w}</td><td>{t}</td></tr>)}</tbody></table></div><p>Still unsure? Message us your usual size in other brands and we&apos;ll recommend one.</p></InfoPage>; }

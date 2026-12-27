@@ -1,0 +1,93 @@
+"use client";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import type { Product, ProductVariant, Cart, CartLine } from "@/types/commerce";
+
+type Ctx = {
+  cart: Cart; cartOpen: boolean; setCartOpen: (v: boolean) => void;
+  addToCart: (p: Product, v: ProductVariant, qty?: number, buyNow?: boolean) => Promise<void>;
+  updateQty: (lineKey: string, qty: number) => void; removeLine: (lineKey: string) => void;
+  applyDiscount: (code: string) => void; discount: string;
+  wishlist: string[]; toggleWishlist: (id: string) => void;
+  live: boolean; checkout: () => void;
+};
+const StoreCtx = createContext<Ctx | null>(null);
+export const useStore = () => { const c = useContext(StoreCtx); if (!c) throw new Error("useStore outside provider"); return c; };
+const KEY = "royson-cart-v1", WKEY = "royson-wishlist-v1";
+
+export function StoreProvider({ children }: { children: ReactNode }) {
+  const [cart, setCart] = useState<Cart>({ lines: [] });
+  const [wishlist, setWishlist] = useState<string[]>([]);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [discount, setDiscount] = useState("");
+  const [live, setLive] = useState(false);
+  const loaded = useRef(false);
+
+  useEffect(() => {
+    try {
+      // Hydrating from localStorage (external system) once on mount.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      const raw = localStorage.getItem(KEY); if (raw) setCart(JSON.parse(raw));
+      const w = localStorage.getItem(WKEY); if (w) setWishlist(JSON.parse(w));
+    } catch { /* corrupted storage */ }
+    loaded.current = true;
+    // Probe live mode once (409 in demo) — also rehydrates a Shopify cart.
+    fetch("/api/cart", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "fetch", cartId: "" }) })
+      .then(async (r) => {
+        if (r.status === 409) return;
+        setLive(true);
+        const saved = localStorage.getItem("royson-shopify-cart");
+        if (saved) {
+          const res = await fetch("/api/cart", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "fetch", cartId: saved }) });
+          if (res.ok) { const c = await res.json(); setCart({ id: c.id, checkoutUrl: c.checkoutUrl, lines: c.lines }); }
+        }
+      }).catch(() => {});
+  }, []);
+  useEffect(() => { if (loaded.current) localStorage.setItem(KEY, JSON.stringify(cart)); }, [cart]);
+  useEffect(() => { localStorage.setItem(WKEY, JSON.stringify(wishlist)); }, [wishlist]);
+
+  async function shopifyCall(body: Record<string, unknown>) {
+    const res = await fetch("/api/cart", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    if (!res.ok) throw new Error("cart api");
+    const c = await res.json();
+    localStorage.setItem("royson-shopify-cart", c.id);
+    setCart({ id: c.id, checkoutUrl: c.checkoutUrl, lines: c.lines });
+    return c;
+  }
+
+  const addToCart: Ctx["addToCart"] = async (p, v, qty = 1, buyNow = false) => {
+    if (!v.available) return;
+    if (live) {
+      try { await shopifyCall({ action: "add", cartId: cart.id, lines: [{ merchandiseId: v.id, quantity: qty }] }); }
+      catch { setLive(false); /* fall through to demo cart below */ }
+      if (live) { if (buyNow) checkout(); else setCartOpen(true); return; }
+    }
+    setCart((prev) => {
+      const lines = [...prev.lines]; const idx = lines.findIndex((l) => l.variantId === v.id);
+      if (idx >= 0) lines[idx] = { ...lines[idx], qty: lines[idx].qty + qty };
+      else lines.push({ variantId: v.id, productId: p.id, handle: p.handle, title: p.title, size: v.size, color: v.color, price: v.price, qty, image: p.images[0]?.url || "" } satisfies CartLine);
+      return { ...prev, lines };
+    });
+    if (buyNow) checkout(); else setCartOpen(true);
+  };
+  function checkout() {
+    if (live && cart.checkoutUrl) { window.location.href = cart.checkoutUrl; return; }
+    setCartOpen(true); // demo mode: drawer explains Shopify/Razorpay connection
+  }
+  const updateQty = (key: string, qty: number) => {
+    const line = cart.lines.find((l) => (l.lineId || l.variantId) === key); if (!line) return;
+    if (live && cart.id && line.lineId) shopifyCall({ action: "update", cartId: cart.id, lines: [{ id: line.lineId, quantity: qty }] }).catch(() => {});
+    setCart((c) => ({ ...c, lines: c.lines.map((l) => ((l.lineId || l.variantId) === key ? { ...l, qty } : l)).filter((l) => l.qty > 0) }));
+  };
+  const removeLine = (key: string) => {
+    const line = cart.lines.find((l) => (l.lineId || l.variantId) === key); if (!line) return;
+    if (live && cart.id && line.lineId) shopifyCall({ action: "remove", cartId: cart.id, lineIds: [line.lineId] }).catch(() => {});
+    setCart((c) => ({ ...c, lines: c.lines.filter((l) => (l.lineId || l.variantId) !== key) }));
+  };
+  const applyDiscount = async (code: string) => {
+    setDiscount(code);
+    if (live && cart.id) { try { await shopifyCall({ action: "discount", cartId: cart.id, code }); } catch { /* Shopify is authoritative */ } }
+  };
+  const toggleWishlist = (id: string) => setWishlist((w) => (w.includes(id) ? w.filter((x) => x !== id) : [...w, id]));
+
+  return <StoreCtx.Provider value={{ cart, cartOpen, setCartOpen, addToCart, updateQty, removeLine, applyDiscount, discount, wishlist, toggleWishlist, live, checkout }}>{children}</StoreCtx.Provider>;
+}
