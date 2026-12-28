@@ -3,7 +3,7 @@
 import "server-only";
 const domain = process.env.SHOPIFY_STORE_DOMAIN;
 const token = process.env.SHOPIFY_STOREFRONT_ACCESS_TOKEN;
-const version = process.env.SHOPIFY_STOREFRONT_API_VERSION || "2025-07";
+const version = process.env.SHOPIFY_STOREFRONT_API_VERSION || "2026-10";
 export const shopifyConfigured = Boolean(domain && token);
 const endpoint = `https://${domain}/api/${version}/graphql.json`;
 

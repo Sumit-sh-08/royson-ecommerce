@@ -1,7 +1,8 @@
-// Persistent serverless rate limiting for the contact endpoint via Upstash
-// Redis REST. In production, missing or failing storage fails closed (503).
-// In local development only, an in-memory store is used when Upstash is not
-// configured so the form can be exercised without external credentials.
+// Rate limiting for the contact endpoint via Upstash Redis REST (persistent
+// across serverless instances) when configured. Without Upstash, an
+// in-memory store is used so the form works with only Resend configured —
+// limits then apply per running instance. If Upstash is configured but
+// unreachable, requests fail closed (503).
 import "server-only";
 
 export type RateLimitOutcome =
@@ -30,13 +31,9 @@ function getUpstashConfig(): UpstashConfig | null {
   }
 }
 
-function isProduction(): boolean {
-  return process.env.NODE_ENV === "production";
-}
-
-/** Whether the limiter can operate right now (persistent or dev memory). */
+/** Whether the limiter can operate right now (Upstash, or memory fallback). */
 export function isContactRateLimitReady(): boolean {
-  return Boolean(getUpstashConfig()) || !isProduction();
+  return true;
 }
 
 type MemoryEntry = { count: number; resetAt: number };
@@ -131,9 +128,6 @@ export async function consumeContactRateLimit(input: {
   const upstash = getUpstashConfig();
   if (upstash) {
     return upstashConsume(upstash, key, input.limit, input.windowSec);
-  }
-  if (isProduction()) {
-    return { allowed: false, reason: "unavailable" };
   }
   return memoryConsume(key, input.limit, input.windowSec);
 }

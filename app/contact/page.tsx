@@ -41,7 +41,7 @@ export default async function ContactPage({
   const config = getContactConfig();
   const info = config.publicInfo;
   const formToken =
-    config.sendConfigured && config.sessionSecret
+    config.sessionSecret && (config.sendConfigured || config.devSink)
       ? createContactFormToken(config.sessionSecret)
       : null;
   const formDisabled = !formToken;

@@ -19,7 +19,7 @@ export function Header() {
   const count = cart.lines.reduce((s, l) => s + l.qty, 0);
 
   useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 40);
+    const on = () => setScrolled(window.scrollY > 128);
     on(); window.addEventListener("scroll", on, { passive: true });
     return () => window.removeEventListener("scroll", on);
   }, []);
@@ -30,7 +30,7 @@ export function Header() {
   const tone = overHero ? "text-white" : "text-charcoal";
   return (
     <>
-      <header className={`fixed inset-x-0 top-0 z-40 transition-colors duration-300 ${overHero ? "bg-transparent" : "border-b border-line bg-white/95 backdrop-blur"}`}>
+      <header className={`fixed inset-x-0 top-0 z-40 transition-colors duration-[280ms] ease ${overHero ? "bg-transparent" : "border-b border-line bg-white"}`}>
         <div className="relative mx-auto flex h-16 max-w-[1500px] items-center px-4 md:px-8">
           <button className={`p-2 transition hover:opacity-70 ${tone}`} onClick={() => setMobileOpen(true)} aria-label="Open menu"><Menu size={22} /></button>
           <button onClick={() => setSearchOpen(true)} aria-label="Search" className={`p-2 transition hover:opacity-70 ${tone}`}><Search size={20} /></button>

@@ -87,7 +87,8 @@ function isSameOriginRequest(req: Request, siteOrigin: string): boolean {
 
 export async function POST(req: Request) {
   const config = getContactConfig();
-  if (!config.sendConfigured || !config.sessionSecret) {
+  const devSink = config.devSink && !config.resendApiKey;
+  if ((!config.sendConfigured && !devSink) || !config.sessionSecret) {
     return json(
       {
         error: "not_configured",
@@ -241,6 +242,16 @@ export async function POST(req: Request) {
     submittedAt: new Date().toISOString(),
     toEmail: config.toEmail,
   });
+
+  if (devSink) {
+    // Local development without a Resend key: surface the composed enquiry
+    // in the dev-server terminal instead of sending it. Never active in
+    // production — there, missing Resend configuration returns 503 above.
+    console.info(
+      `[contact][dev] RESEND_API_KEY not set — enquiry NOT emailed, logged locally:\n${email.text}`,
+    );
+    return json({ ok: true, devSink: true }, 200);
+  }
 
   let resendRes: Response;
   try {

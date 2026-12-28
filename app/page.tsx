@@ -1,15 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
-import { MessageCircle, Truck, Ruler } from "lucide-react";
-import { img } from "@/lib/site";
+import { ArrowUpRight, MessageCircle, Truck, Ruler } from "lucide-react";
 import { HeroScroll } from "@/components/home/HeroScroll";
 
 export const revalidate = 60;
 
-// Landing page modelled on the reference video: sticky hero with the
-// category list scrolling up over it, full-bleed campaign imagery,
-// edge-to-edge split panels with small bottom-left labels, a black
-// service-links section, a store split, and a 3-column services row.
+// Landing page: sticky hero with the category list scrolling up over it,
+// full-bleed campaign imagery, edge-to-edge split panels with small
+// bottom-left labels, a black numbered services section, a store split,
+// and a 3-column services row.
 // Panel imagery is the brand's own uploaded photography in public/images/
 // (linked panels still land on the live, Shopify-backed collection pages).
 
@@ -48,30 +47,52 @@ export default function Home() {
         <Panel href="/collections/formal-shirts" label="Formal Shirts" src="/images/elegant-man-maroon-turban.jpg" alt="Elegant man in a navy suit with maroon turban" imgClassName="object-cover object-top" />
       </section>
 
-      {/* 5 — Black service link lines */}
-      <section className="bg-black px-4 py-24 text-white md:py-32" aria-label="Services">
-        <div className="mx-auto max-w-2xl space-y-14 text-center md:space-y-20">
-          {([
-            ["Tailored to you. Find your perfect fit.", "/size-guide"],
-            ["Personal styling and fit advice, in store or online.", "/contact"],
-            ["The most considered suits we make.", "/collections/suits"],
-            ["Skip the guesswork with our size guide.", "/size-guide"],
-            ["Alterations by our expert tailors.", "/size-guide"],
-          ] as const).map(([text, href]) => (
-            <Link key={text} href={href} className="block text-xl font-medium leading-snug hover:underline hover:underline-offset-4 md:text-2xl">{text}</Link>
-          ))}
+      {/* 5 — ROYSON services: numbered serif rows on black, ROYSON's own
+          layout rather than plain centred lines. */}
+      <section className="bg-black px-5 py-20 text-white md:px-8 md:py-28" aria-label="Services">
+        <div className="mx-auto max-w-[1280px]">
+          <h2 className="font-serif text-3xl leading-tight md:text-5xl">
+            Cut close. Worn with <span className="italic text-white/60">confidence.</span>
+          </h2>
+
+          <div className="mt-12">
+            {([
+              ["Tailored to you. Find your perfect fit.", "/size-guide"],
+              ["Personal styling and fit advice, in store or online.", "/contact"],
+              ["The most considered suits we make.", "/collections/suits"],
+              ["Skip the guesswork with our size guide.", "/size-guide"],
+              ["Alterations by our expert tailors.", "/size-guide"],
+            ] as const).map(([title, href], i) => (
+              <Link
+                key={title}
+                href={href}
+                aria-label={title}
+                className="group grid grid-cols-[auto_1fr_auto] items-center gap-x-5 border-t border-white/15 px-2 py-6 transition-colors duration-300 last:border-b hover:bg-white/5 md:grid-cols-[64px_1fr_auto] md:gap-x-8 md:px-4 md:py-7"
+              >
+                <span className="font-serif text-sm italic text-white/40 md:text-base">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <span className="font-serif text-xl leading-snug transition-opacity duration-300 group-hover:opacity-60 md:text-[28px]">
+                  {title}
+                </span>
+                <span className="ml-auto flex h-10 w-10 items-center justify-center rounded-full border border-white/30 transition-colors duration-300 group-hover:border-white group-hover:bg-white group-hover:text-black md:h-12 md:w-12">
+                  <ArrowUpRight size={17} strokeWidth={1.6} className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+                </span>
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* 6 — Store split */}
+      {/* 6 — Store split: contact on the left, Majha artwork on the right */}
       <section className="grid bg-black text-white md:grid-cols-2" aria-label="Find your nearest store">
         <div className="flex flex-col justify-center px-5 py-16 md:px-16 md:py-24">
           <h2 className="text-xl font-medium">Find your nearest store</h2>
           <p className="mt-3 max-w-xs text-[13px] leading-relaxed text-white/60">Visit one of our stores for customisations, fittings &amp; styling advice.</p>
-          <Link href="/contact" className="mt-5 w-fit text-[13px] underline underline-offset-4 hover:no-underline">Find store</Link>
+          <Link href="/contact" className="mt-5 w-fit text-[13px] underline underline-offset-4 hover:no-underline">Contact us</Link>
         </div>
-        <div className="relative h-[340px] overflow-hidden md:h-auto md:min-h-[420px]">
-          <Image src={img("1488161628813-04466f872be2", 1400)} alt="ROYSON editorial styling — book an appointment in store" fill sizes="(max-width:768px) 100vw, 50vw" className="object-cover" />
+        <div className="relative h-[460px] overflow-hidden bg-[#f4efe4] md:h-auto md:min-h-[560px]">
+          <Image src="/images/majha-punjab-collection.jpg" alt="ROYSON Tailors — Majha, Punjab Collection artwork: Amritsar, Tarn Taran and Gurdaspur, rooted in soil, tailored for today" fill sizes="(max-width:768px) 100vw, 50vw" className="object-contain" />
         </div>
       </section>
 

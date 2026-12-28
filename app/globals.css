@@ -18,12 +18,9 @@ body { background: #fff; color: #191919; font-family: var(--font-sans); -webkit-
    until/unless GT America webfonts are licensed and loaded). */
 .hero-banner-link {
   font-family: "GT America", -apple-system, BlinkMacSystemFont, var(--font-inter), "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  font-size: 28px;
-  line-height: 34px;
+  font-size: 26px;
+  line-height: 32px;
   color: #FFFFFF;
-}
-@media (min-width: 768px) {
-  .hero-banner-link { font-size: 38px; line-height: 44px; }
 }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }

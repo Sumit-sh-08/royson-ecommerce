@@ -9,6 +9,9 @@ export type { PublicContactInfo };
 
 export type ContactConfig = {
   sendConfigured: boolean;
+  /** Development only: no Resend key — enquiries are logged locally instead
+   * of sent. Always false in production, where real sending is required. */
+  devSink: boolean;
   missing: string[];
   resendApiKey: string;
   toEmail: string;
@@ -96,6 +99,7 @@ export function getContactConfig(): ContactConfig {
     sendConfigured: Boolean(
       resendApiKey && toEmail && fromEmail && sessionSecret,
     ),
+    devSink: process.env.NODE_ENV !== "production" && !resendApiKey,
     missing,
     resendApiKey,
     toEmail,

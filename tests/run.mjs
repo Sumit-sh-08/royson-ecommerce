@@ -488,7 +488,7 @@ test("contact email escapes HTML and includes all fields", () => {
   assert.ok(email.text.includes("Second line"));
 });
 
-await testAsync("rate limiter allows up to limit and fails closed in production", async () => {
+await testAsync("rate limiter allows up to limit (memory fallback in production too)", async () => {
   setEnv({
     NODE_ENV: "development",
     UPSTASH_REDIS_REST_URL: undefined,
@@ -508,16 +508,21 @@ await testAsync("rate limiter allows up to limit and fails closed in production"
       if (i === 2) assert.equal(r.reason, "limited");
     }
 
+    // Without Upstash, the in-memory fallback also applies in production
+    // (per-instance limits) so the form works with only Resend configured.
     setEnv({ NODE_ENV: "production" });
-    assert.equal(rateLimit.isContactRateLimitReady(), false);
-    const blocked = await rateLimit.consumeContactRateLimit({
-      scope: "ip",
-      identifierHash: id,
-      limit: 2,
-      windowSec: 60,
-    });
-    assert.equal(blocked.allowed, false);
-    assert.equal(blocked.reason, "unavailable");
+    assert.equal(rateLimit.isContactRateLimitReady(), true);
+    const prodId = `prod-${Date.now()}`;
+    for (let i = 0; i < 3; i++) {
+      const r = await rateLimit.consumeContactRateLimit({
+        scope: "ip",
+        identifierHash: prodId,
+        limit: 2,
+        windowSec: 60,
+      });
+      assert.equal(r.allowed, i < 2 ? true : false);
+      if (i === 2) assert.equal(r.reason, "limited");
+    }
   } finally {
     setEnv({ NODE_ENV: "test" });
   }
