@@ -7,7 +7,7 @@ import { useStore } from "@/components/providers/StoreProvider";
 import { inr } from "@/types/commerce";
 
 export function CartDrawer() {
-  const { cart, cartOpen, setCartOpen, updateQty, removeLine, applyDiscount, discount, live, checkout } = useStore();
+  const { cart, cartOpen, setCartOpen, updateQty, removeLine, applyDiscount, discount, live, checkout, checkoutBusy, checkoutError } = useStore();
   const [code, setCode] = useState(discount);
   const [msg, setMsg] = useState("");
   const subtotal = cart.lines.reduce((s, l) => s + l.price * l.qty, 0);
@@ -64,10 +64,15 @@ export function CartDrawer() {
                   <div className="mt-4 flex justify-between text-sm"><span>Subtotal</span><span>{inr(subtotal)}</span></div>
                   <p className="mt-1 text-xs text-neutral-500">Shipping &amp; taxes calculated at checkout. {discount && <>Discount “{discount}” applied via Shopify.</>}</p>
                   {live ? (
-                    <button onClick={checkout} className="mt-4 flex w-full items-center justify-center gap-2 bg-charcoal py-4 text-[12px] tracking-[0.2em] text-white hover:bg-navy"><Lock size={14} /> SECURE CHECKOUT</button>
+                    <>
+                      <button onClick={() => { void checkout(); }} disabled={checkoutBusy} className="mt-4 flex w-full items-center justify-center gap-2 bg-charcoal py-4 text-[12px] tracking-[0.2em] text-white hover:bg-navy disabled:cursor-wait disabled:opacity-70">
+                        {checkoutBusy ? (<><span aria-hidden="true" className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white/40 border-t-white" /> OPENING CHECKOUT…</>) : (<><Lock size={14} /> SECURE CHECKOUT</>)}
+                      </button>
+                      {checkoutError && <p role="alert" className="mt-2 text-xs leading-relaxed text-red-900">{checkoutError}</p>}
+                    </>
                   ) : (
                     <>
-                      <button onClick={checkout} className="mt-4 flex w-full items-center justify-center gap-2 bg-charcoal py-4 text-[12px] tracking-[0.2em] text-white"><Lock size={14} /> CHECKOUT</button>
+                      <button onClick={() => { void checkout(); }} className="mt-4 flex w-full items-center justify-center gap-2 bg-charcoal py-4 text-[12px] tracking-[0.2em] text-white"><Lock size={14} /> CHECKOUT</button>
                       <p className="mt-2 text-center text-[11px] leading-relaxed text-neutral-500">Demo mode — no payment is simulated. Connect Shopify (see README) to redirect to Shopify&apos;s secure checkout, where your existing Razorpay setup handles payment.</p>
                     </>
                   )}

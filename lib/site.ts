@@ -4,8 +4,6 @@ export const site = {
   tagline: "Premium menswear, tailored with restraint.",
   description: "Suits, shirts, pants, chinos, blazers and coats for men. A restrained editorial shopping experience, powered by Shopify headless commerce.",
   url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
-  email: "care@royson.example",
-  phone: "+91 00000 00000",
 } as const;
 
 /** Only these collections may ever surface on the storefront. */

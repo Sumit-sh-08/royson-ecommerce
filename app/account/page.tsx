@@ -1,33 +1,90 @@
-"use client";
-import { useState } from "react";
-import { Lock, User } from "lucide-react";
-import { InfoPage } from "@/components/ui/InfoPage";
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import {
+  getCustomerAuthConfig,
+  sanitizeReturnTo,
+} from "@/lib/auth/config";
+import {
+  getServerCsrfToken,
+  getServerSession,
+} from "@/lib/auth/server-session";
+import { isAccessTokenExpiring } from "@/lib/auth/session";
+import {
+  AccountApiError,
+  getCustomerProfile,
+} from "@/lib/account/customer";
+import { AccountLogin } from "@/components/account/AccountLogin";
+import { AccountShell } from "@/components/account/AccountShell";
+import { AccountOverview } from "@/components/account/AccountOverview";
+import { AccountLoadFailure } from "@/components/account/AccountLoadFailure";
 
-export default function AccountPage() {
-  const [mode, setMode] = useState<"login" | "register">("login");
-  const [sent, setSent] = useState(false);
-  return (
-    <InfoPage title="My Account" intro="Accounts are powered by Shopify Customer Account API. Connect your store's Customer Accounts (see README § Shopify) and this page switches to live sign-in, order history and addresses — no fake auth is simulated here.">
-      <div className="mx-auto max-w-md border border-line p-6 md:p-8" style={{ marginTop: 8 }}>
-        <div className="flex border-b border-line" role="tablist" aria-label="Account">
-          {(["login", "register"] as const).map((m) => <button key={m} role="tab" aria-selected={mode === m} onClick={() => setMode(m)} className={`flex-1 py-3 text-[12px] tracking-[0.16em] ${mode === m ? "border-b-2 border-charcoal" : "text-neutral-400"}`}>{m === "login" ? "SIGN IN" : "REGISTER"}</button>)}
-        </div>
-        {sent ? (
-          <p className="py-8 text-center text-sm text-neutral-600">If Shopify Customer Accounts are connected, a secure sign-in link will be sent to your email.</p>
-        ) : (
-          <form className="mt-6 space-y-4" onSubmit={(e) => { e.preventDefault(); setSent(true); }}>
-            {mode === "register" && <Field id="name" label="Full name" autoComplete="name" />}
-            <Field id="email" label="Email" type="email" autoComplete="email" required />
-            <Field id="password" label="Password" type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} required />
-            <button className="flex w-full items-center justify-center gap-2 bg-charcoal py-3.5 text-[12px] tracking-[0.2em] text-white"><Lock size={14} /> {mode === "login" ? "SIGN IN VIA SHOPIFY" : "CREATE ACCOUNT VIA SHOPIFY"}</button>
-            <p className="flex items-center justify-center gap-1.5 text-center text-[11px] text-neutral-400"><User size={12} /> Demo preview only — connect Shopify Customer Accounts to go live.</p>
-          </form>
-        )}
-      </div>
-    </InfoPage>
-  );
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "My Account",
+  robots: { index: false, follow: false },
+};
+
+function firstParam(value: string | string[] | undefined): string | undefined {
+  return Array.isArray(value) ? value[0] : value;
 }
-function Field({ id, label, type = "text", autoComplete, required }: { id: string; label: string; type?: string; autoComplete?: string; required?: boolean }) {
-  return <div><label htmlFor={id} className="mb-1.5 block text-[11px] tracking-[0.16em] text-neutral-500">{label.toUpperCase()}</label>
-    <input id={id} name={id} type={type} autoComplete={autoComplete} required={required} className="w-full border border-line px-3 py-2.5 text-sm" /></div>;
+
+export default async function AccountPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  const next = sanitizeReturnTo(firstParam(params.next));
+  const errorParam = firstParam(params.error);
+  const error = typeof errorParam === "string" ? errorParam.slice(0, 64) : null;
+  const loggedOut = firstParam(params.logged_out) === "1";
+  const authCfg = getCustomerAuthConfig();
+
+  const session = await getServerSession();
+  if (!session) {
+    return (
+      <AccountLogin
+        configured={authCfg.configured}
+        error={error}
+        next={next}
+        loggedOut={loggedOut}
+      />
+    );
+  }
+
+  if (isAccessTokenExpiring(session, 0)) {
+    redirect("/api/auth/renew?next=%2Faccount");
+  }
+
+  let profile;
+  try {
+    profile = await getCustomerProfile(session.accessToken);
+  } catch (err) {
+    const csrfToken = await getServerCsrfToken();
+    if (err instanceof AccountApiError && err.status === 401) {
+      return (
+        <AccountLoadFailure
+          csrfToken={csrfToken}
+          nextPath="/account"
+          title="Your session needs a refresh"
+          message="We couldn't verify your sign-in with Shopify. Please sign in again to continue."
+        />
+      );
+    }
+    return <AccountLoadFailure csrfToken={csrfToken} nextPath="/account" />;
+  }
+
+  const csrfToken = await getServerCsrfToken();
+  const firstName = profile.firstName.trim();
+  return (
+    <AccountShell
+      profile={profile}
+      csrfToken={csrfToken}
+      title={firstName ? `Welcome back, ${firstName}` : "Welcome back"}
+      description="Your orders, details and saved addresses — all in one considered place."
+    >
+      <AccountOverview profile={profile} />
+    </AccountShell>
+  );
 }

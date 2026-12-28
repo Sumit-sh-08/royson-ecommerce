@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { site } from "@/lib/site";
+import { getPublicContactInfo } from "@/lib/contact/config";
 import { StoreProvider } from "@/components/providers/StoreProvider";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -19,13 +20,14 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const contact = getPublicContactInfo();
   return (
     <html lang="en" className={`${inter.variable} ${playfair.variable}`}>
       <body>
         <StoreProvider>
           <Header />
           <main>{children}</main>
-          <Footer />
+          <Footer contact={contact} />
           <CartDrawer />
         </StoreProvider>
       </body>

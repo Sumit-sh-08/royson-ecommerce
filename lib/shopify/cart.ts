@@ -18,7 +18,35 @@ export const removeLines = (cartId: string, lineIds: string[]) =>
 export const applyDiscount = (cartId: string, code: string) =>
   shopify<{ cartDiscountCodesUpdate: { cart: GCart } }>(`mutation($id:ID!,$codes:[String!]!){ cartDiscountCodesUpdate(cartId:$id,discountCodes:$codes){ cart { ${CART} } } }`, { id: cartId, codes: [code] }, 0);
 export const fetchCart = (cartId: string) =>
-  shopify<{ cart: GCart }>(`query($id:ID!){ cart(id:$id){ ${CART} } }`, { id: cartId }, 0);
+  shopify<{ cart: GCart | null }>(`query($id:ID!){ cart(id:$id){ ${CART} } }`, { id: cartId }, 0);
+
+export type CartBuyerIdentityUpdateResult = {
+  cartBuyerIdentityUpdate: {
+    cart: GCart | null;
+    userErrors: { field?: (string | null)[] | null; message: string }[];
+  } | null;
+};
+
+/**
+ * Associate the signed-in Shopify customer with the cart so the hosted
+ * checkout recognises them. The access token is applied server-side only and
+ * never returned to the browser. Callers treat failures as non-fatal and fall
+ * back to a guest checkout URL.
+ */
+export const updateBuyerIdentity = (
+  cartId: string,
+  customerAccessToken: string,
+  buyerIp?: string | null,
+) =>
+  shopify<CartBuyerIdentityUpdateResult>(
+    `mutation($cartId:ID!,$buyerIdentity:CartBuyerIdentityInput!){ cartBuyerIdentityUpdate(cartId:$cartId,buyerIdentity:$buyerIdentity){ cart { ${CART} } userErrors { field message } } }`,
+    { cartId, buyerIdentity: { customerAccessToken } },
+    0,
+    {
+      noStore: true,
+      ...(buyerIp ? { headers: { "Shopify-Storefront-Buyer-IP": buyerIp } } : {}),
+    },
+  );
 
 export function mapCart(g: GCart | null) {
   if (!g) return { id: undefined, checkoutUrl: undefined, lines: [] };
