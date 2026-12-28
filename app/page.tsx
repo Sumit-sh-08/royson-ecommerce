@@ -91,7 +91,7 @@ export default function Home() {
           <p className="mt-3 max-w-xs text-[13px] leading-relaxed text-white/60">Visit one of our stores for customisations, fittings &amp; styling advice.</p>
           <Link href="/contact" className="mt-5 w-fit text-[13px] underline underline-offset-4 hover:no-underline">Contact us</Link>
         </div>
-        <div className="relative h-[460px] overflow-hidden bg-[#f4efe4] md:h-auto md:min-h-[560px]">
+        <div className="relative h-[460px] overflow-hidden bg-black md:h-auto md:min-h-[560px]">
           <Image src="/images/majha-punjab-collection.jpg" alt="ROYSON Tailors — Majha, Punjab Collection artwork: Amritsar, Tarn Taran and Gurdaspur, rooted in soil, tailored for today" fill sizes="(max-width:768px) 100vw, 50vw" className="object-contain" />
         </div>
       </section>
