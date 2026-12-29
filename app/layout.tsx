@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: `${site.name} — Premium Menswear`, template: `%s | ${site.name}` },
   description: site.description,
-  openGraph: { title: `${site.name} — Premium Menswear`, description: site.description, type: "website", images: [{ url: "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=1200&q=80" }] },
+  openGraph: { title: `${site.name} — Premium Menswear`, description: site.description, type: "website", images: [{ url: `${site.url}/images/formal-sikh-man-plaid-suit.jpg` }] },
   twitter: { card: "summary_large_image" },
 };
 

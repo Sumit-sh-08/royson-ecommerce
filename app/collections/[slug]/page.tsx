@@ -43,7 +43,7 @@ export default async function CollectionPage({ params }: { params: Promise<{ slu
       ) : (
         <div className="pt-16">
           <div className="relative flex h-[38vh] min-h-[260px] items-end overflow-hidden bg-navy">
-            {col && <Image src={img(col.image, 1800)} alt={col.label} fill priority sizes="100vw" className="object-cover" />}
+            {col?.image && <Image src={img(col.image, 1800)} alt={col.label} fill priority sizes="100vw" className="object-cover" />}
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
             <div className="relative z-10 mx-auto w-full max-w-[1500px] px-4 pb-8 text-white md:px-8">
               <nav aria-label="Breadcrumb" className="text-[11px] tracking-[0.14em] text-white/70"><Link href="/" className="hover:underline">HOME</Link> / {col?.label.toUpperCase()}</nav>

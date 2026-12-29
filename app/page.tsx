@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, MessageCircle, Truck, Ruler } from "lucide-react";
+import { ArrowUpRight, AtSign, Clock, Mail, MapPin, MessageCircle, Phone, Truck, Ruler } from "lucide-react";
 import { HeroScroll } from "@/components/home/HeroScroll";
 
 export const revalidate = 60;
@@ -47,7 +47,103 @@ export default function Home() {
         <Panel href="/collections/formal-shirts" label="Formal Shirts" src="/images/elegant-man-maroon-turban.jpg" alt="Elegant man in a navy suit with maroon turban" imgClassName="object-cover object-top" />
       </section>
 
-      {/* 5 — ROYSON services: numbered serif rows on black, ROYSON's own
+      {/* 5 — Heritage: Royson legacy (since 1979) left, contact details right */}
+      <section className="grid bg-black text-white md:grid-cols-2" aria-label="Royson Tailors heritage, since 1979">
+        <div className="flex flex-col justify-center px-5 py-20 md:px-16 md:py-28">
+          <p className="text-[11px] font-medium tracking-[0.24em] text-white/50">
+            ROYSON TAILORS — SINCE 1979
+          </p>
+          <h2 className="mt-4 font-serif text-4xl leading-[1.08] md:text-5xl">
+            A legacy,
+            <br />
+            stitched by <span className="italic text-white/60">hand.</span>
+          </h2>
+          <p className="mt-5 max-w-sm text-[13px] leading-relaxed text-white/60">
+            Royson began at the tailor&apos;s bench in 1979 — measured, cut and
+            finished the slow way, in Punjab. That bench is now this store.
+          </p>
+          <dl className="mt-8 grid max-w-sm grid-cols-2 gap-6 border-t border-white/15 pt-6">
+            <div>
+              <dt className="sr-only">Founded</dt>
+              <dd className="font-serif text-2xl">1979</dd>
+              <dd className="mt-1 text-[11px] tracking-[0.14em] text-white/50">THE YEAR IT BEGAN</dd>
+            </div>
+            <div>
+              <dt className="sr-only">Roots</dt>
+              <dd className="font-serif text-2xl">Ludhiana</dd>
+              <dd className="mt-1 text-[11px] tracking-[0.14em] text-white/50">ROOTED IN PUNJAB</dd>
+            </div>
+          </dl>
+          <Link href="/contact" className="mt-8 w-fit text-[13px] underline underline-offset-4 hover:no-underline">Contact us</Link>
+        </div>
+
+        <div className="flex flex-col justify-center border-t border-white/15 px-5 py-16 md:border-l md:border-t-0 md:px-16 md:py-28">
+          <p className="text-[11px] font-medium tracking-[0.24em] text-white/50">
+            CONTACT ROYSON
+          </p>
+          <h3 className="mt-4 font-serif text-3xl leading-tight">
+            Visit the <span className="italic text-white/60">bench</span>
+          </h3>
+          <ul className="mt-8 space-y-6 text-sm">
+            <li>
+              <a href="tel:+919464140494" className="flex items-start gap-3.5 transition-opacity hover:opacity-70">
+                <Phone size={17} strokeWidth={1.6} className="mt-0.5 shrink-0 text-white/60" aria-hidden="true" />
+                <span>
+                  <span className="block text-[10px] tracking-[0.18em] text-white/50">PHONE</span>
+                  <span className="mt-1 block">+91 94641 40494</span>
+                </span>
+              </a>
+            </li>
+            <li>
+              <a href="https://wa.me/919464140494" target="_blank" rel="noopener noreferrer" className="flex items-start gap-3.5 transition-opacity hover:opacity-70">
+                <MessageCircle size={17} strokeWidth={1.6} className="mt-0.5 shrink-0 text-white/60" aria-hidden="true" />
+                <span>
+                  <span className="block text-[10px] tracking-[0.18em] text-white/50">WHATSAPP</span>
+                  <span className="mt-1 block">Chat with the shop</span>
+                </span>
+              </a>
+            </li>
+            <li>
+              <a href="mailto:r.studio@hotmail.com" className="flex items-start gap-3.5 transition-opacity hover:opacity-70">
+                <Mail size={17} strokeWidth={1.6} className="mt-0.5 shrink-0 text-white/60" aria-hidden="true" />
+                <span>
+                  <span className="block text-[10px] tracking-[0.18em] text-white/50">EMAIL</span>
+                  <span className="mt-1 block break-all">r.studio@hotmail.com</span>
+                </span>
+              </a>
+            </li>
+            <li className="flex items-start gap-3.5">
+              <MapPin size={17} strokeWidth={1.6} className="mt-0.5 shrink-0 text-white/60" aria-hidden="true" />
+              <span>
+                <span className="block text-[10px] tracking-[0.18em] text-white/50">ADDRESS</span>
+                <address className="mt-1 block not-italic leading-relaxed text-white/80">
+                  Royson Tailors, Opp. PAU Gate No. 3,
+                  <br />
+                  Maharaj Nagar, Ludhiana 141001
+                </address>
+              </span>
+            </li>
+            <li className="flex items-start gap-3.5">
+              <Clock size={17} strokeWidth={1.6} className="mt-0.5 shrink-0 text-white/60" aria-hidden="true" />
+              <span>
+                <span className="block text-[10px] tracking-[0.18em] text-white/50">OPENING HOURS</span>
+                <span className="mt-1 block text-white/80">11:15 – 20:30</span>
+              </span>
+            </li>
+            <li>
+              <a href="https://www.instagram.com/royson.tailors" target="_blank" rel="noopener noreferrer" className="flex items-start gap-3.5 transition-opacity hover:opacity-70">
+                <AtSign size={17} strokeWidth={1.6} className="mt-0.5 shrink-0 text-white/60" aria-hidden="true" />
+                <span>
+                  <span className="block text-[10px] tracking-[0.18em] text-white/50">INSTAGRAM</span>
+                  <span className="mt-1 block">@royson.tailors</span>
+                </span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      {/* 6 — ROYSON services: numbered serif rows on black, ROYSON's own
           layout rather than plain centred lines. */}
       <section className="bg-black px-5 py-20 text-white md:px-8 md:py-28" aria-label="Services">
         <div className="mx-auto max-w-[1280px]">
@@ -60,8 +156,6 @@ export default function Home() {
               ["Measured for you, not off the rack.", "/size-guide"],
               ["One-to-one styling — in store or from home.", "/contact"],
               ["The suits Royson is known for.", "/collections/suits"],
-              ["Between sizes? Start with our fit guide.", "/size-guide"],
-              ["Tailoring & alterations, finished in-house.", "/size-guide"],
             ] as const).map(([title, href], i) => (
               <Link
                 key={title}
@@ -81,18 +175,6 @@ export default function Home() {
               </Link>
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* 6 — Store split: contact on the left, Majha artwork on the right */}
-      <section className="grid bg-black text-white md:grid-cols-2" aria-label="Visit Royson">
-        <div className="flex flex-col justify-center px-5 py-16 md:px-16 md:py-24">
-          <h2 className="text-xl font-medium">Visit a Royson tailor shop</h2>
-          <p className="mt-3 max-w-xs text-[13px] leading-relaxed text-white/60">Customisations, fittings &amp; styling advice — drop in, or message us first.</p>
-          <Link href="/contact" className="mt-5 w-fit text-[13px] underline underline-offset-4 hover:no-underline">Contact us</Link>
-        </div>
-        <div className="relative h-[460px] overflow-hidden bg-black md:h-auto md:min-h-[640px]">
-          <Image src="/images/majha-punjab-collection.jpg" alt="ROYSON Tailors — Majha, Punjab Collection artwork: Amritsar, Tarn Taran and Gurdaspur, rooted in soil, tailored for today" fill sizes="(max-width:768px) 100vw, 50vw" className="object-contain" />
         </div>
       </section>
 

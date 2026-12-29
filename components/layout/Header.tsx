@@ -7,7 +7,14 @@ import { AnimatePresence, motion } from "motion/react";
 import { Search, User, Heart, ShoppingBag, Menu, X } from "lucide-react";
 import { site, CATEGORIES } from "@/lib/site";
 import { useStore } from "@/components/providers/StoreProvider";
-import { SearchOverlay } from "@/components/search/SearchOverlay";
+import dynamic from "next/dynamic";
+
+// Loaded on demand: keeps the search UI (and its logic) out of the initial
+// bundle on every page.
+const SearchOverlay = dynamic(
+  () => import("@/components/search/SearchOverlay").then((m) => m.SearchOverlay),
+  { ssr: false },
+);
 
 export function Header() {
   const pathname = usePathname();
@@ -34,7 +41,10 @@ export function Header() {
         <div className="relative mx-auto flex h-16 max-w-[1500px] items-center px-4 md:px-8">
           <button className={`p-2 transition hover:opacity-70 ${tone}`} onClick={() => setMobileOpen(true)} aria-label="Open menu"><Menu size={22} /></button>
           <button onClick={() => setSearchOpen(true)} aria-label="Search" className={`p-2 transition hover:opacity-70 ${tone}`}><Search size={20} /></button>
-          <Link href="/" className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap font-serif text-[19px] tracking-[0.22em] md:text-[22px] md:tracking-[0.28em] ${tone}`}>{site.name}</Link>
+          <Link href="/" aria-label={`${site.name} Tailors — home`} className={`absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-end whitespace-nowrap leading-none ${tone}`}>
+            <span className="font-serif text-[19px] tracking-[0.22em] md:text-[22px] md:tracking-[0.28em]">{site.name}</span>
+            <span className="mt-[3px] -mr-[0.34em] text-[8px] font-medium tracking-[0.62em] md:text-[9px]">TAILORS</span>
+          </Link>
           <div className={`ml-auto flex items-center gap-1 ${tone}`}>
             <Link href="/account" aria-label="Account" className="hidden p-2 hover:opacity-70 sm:block"><User size={20} /></Link>
             <Link href="/wishlist" aria-label={`Wishlist, ${wishlist.length} items`} className="relative p-2 hover:opacity-70">
@@ -55,7 +65,10 @@ export function Header() {
             <motion.aside initial={{ x: "-100%" }} animate={{ x: 0 }} exit={{ x: "-100%" }} transition={{ type: "tween", duration: 0.3, ease: "easeOut" }}
               className="fixed inset-y-0 left-0 z-50 flex w-[85%] max-w-sm flex-col bg-white" aria-label="Menu">
               <div className="flex items-center justify-between border-b border-line px-5 py-4">
-                <span className="font-serif text-lg tracking-[0.28em]">{site.name}</span>
+                <span className="flex flex-col items-end leading-none">
+                  <span className="font-serif text-lg tracking-[0.28em]">{site.name}</span>
+                  <span className="mt-[2px] -mr-[0.3em] text-[7px] font-medium tracking-[0.58em]">TAILORS</span>
+                </span>
                 <button onClick={() => setMobileOpen(false)} aria-label="Close menu" className="p-2"><X size={22} /></button>
               </div>
               <div className="flex gap-2 px-5 py-4">

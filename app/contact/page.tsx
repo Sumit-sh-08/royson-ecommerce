@@ -44,7 +44,12 @@ export default async function ContactPage({
     config.sessionSecret && (config.sendConfigured || config.devSink)
       ? createContactFormToken(config.sessionSecret)
       : null;
-  const formDisabled = !formToken;
+  // No Resend key configured: Send Message delivers via WhatsApp instead
+  // (composing the enquiry into a wa.me link) so enquiries still reach the
+  // shop. Adding RESEND_API_KEY automatically switches back to email.
+  const whatsappFallbackUrl =
+    !config.resendApiKey && info.whatsappUrl ? info.whatsappUrl : null;
+  const formDisabled = !formToken && !whatsappFallbackUrl;
 
   const hasContactDetails =
     Boolean(info.email) ||
@@ -88,6 +93,7 @@ export default async function ContactPage({
               <ContactForm
                 formToken={formToken}
                 disabled={formDisabled}
+                whatsappFallbackUrl={whatsappFallbackUrl}
                 initialOrder={initialOrder}
               />
             </div>

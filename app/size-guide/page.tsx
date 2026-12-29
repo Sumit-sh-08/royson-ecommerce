@@ -1,5 +1,30 @@
 import type { Metadata } from "next";
-import { InfoPage } from "@/components/ui/InfoPage";
-export const metadata: Metadata = { title: "Size Guide", description: "ROYSON size guide for suits, shirts, pants and chinos." };
-const ROWS: [string, string, string, string][] = [["38", "38", "32", "30"], ["40", "40", "34", "32"], ["42", "42", "36", "34"], ["44", "44", "38", "36"], ["46", "46", "40", "38"]];
-export default function Page() { return <InfoPage title="Size Guide" intro="All measurements in inches. Between sizes? Size up for tailored fits, down for relaxed fits."><div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr className="border-b border-line text-left text-xs tracking-wider text-neutral-500"><th className="py-3">SIZE</th><th>CHEST</th><th>WAIST</th><th>PANT / CHINO</th></tr></thead><tbody>{ROWS.map(([s, c, w, t]) => <tr key={s} className="border-b border-line"><td className="py-3">{s}</td><td>{c}</td><td>{w}</td><td>{t}</td></tr>)}</tbody></table></div><p>Still unsure? Message us your usual size in other brands and we&apos;ll recommend one.</p></InfoPage>; }
+import { ProperSizeGuide } from "@/components/size-guide/ProperSizeGuide";
+import { getPublicContactInfo } from "@/lib/contact/config";
+
+export const metadata: Metadata = {
+  title: "Size Guide",
+  description: "ROYSON size guide for suits, shirts, pants and chinos.",
+};
+
+export default function Page() {
+  const contact = getPublicContactInfo();
+  return (
+    <section className="mx-auto max-w-4xl px-5 pb-24 pt-28 md:pt-32" aria-label="Size guide">
+      <p className="text-[11px] font-medium tracking-[0.24em] text-neutral-500">
+        ROYSON SIZE GUIDE
+      </p>
+      <h1 className="mt-3 font-serif text-4xl text-charcoal md:text-5xl">
+        Find your size
+      </h1>
+      <p className="mt-4 max-w-xl text-sm leading-relaxed text-neutral-600">
+        Measurements are garment measurements in centimetres — switch the
+        toggle in the table to see inches. Between sizes? Size up for
+        tailored fits, down for relaxed fits.
+      </p>
+      <div className="mt-10">
+        <ProperSizeGuide whatsappUrl={contact.whatsappUrl} businessEmail={contact.email} />
+      </div>
+    </section>
+  );
+}

@@ -8,13 +8,13 @@ Stack: Next.js (App Router) · TypeScript · Tailwind CSS v4 · GSAP + ScrollTri
 
 ```bash
 npm install
-cp .env.example .env.local   # leave Shopify vars blank for demo mode
+cp .env.example .env.local   # catalogue stays empty until Shopify vars are added
 npm run dev                  # http://localhost:3000
 npm test                     # dependency-free unit/integration suite
 npx tsc --noEmit && npm run lint && npm run build
 ```
 
-**Demo mode (default):** the full shop runs on a structured sample catalogue (`data/demo.ts`, 19 products in approved categories only). Cart/wishlist/search/filters all work; checkout explains that no payment is simulated. Add Shopify env vars (below) and the **same UI automatically serves live products, prices and variants** — Shopify is authoritative for pricing, discounts and inventory.
+**No demo catalogue:** products come only from Shopify. Until the Shopify env vars below are configured (and products are published to the Headless channel), collection/search/product pages are empty — the landing page and navigation are unaffected. Once connected, the same UI serves live products, prices and variants automatically — Shopify is authoritative for pricing, discounts and inventory.
 
 Customer sign-in, buyer-identity checkout and contact delivery are **never simulated in production**. If their credentials are not configured, the UI shows a clear unavailable state (or the API fails closed) instead of pretending to succeed. Exception: in local development only, contact enquiries without a Resend key are logged to the dev-server terminal (clearly marked NOT emailed) so the flow can be tested. No `.env.local`, secrets or provider credentials are committed.
 
@@ -192,9 +192,9 @@ lib/contact/            contact config, validation, timing token, email, rate li
 lib/http/               client IP extraction
 lib/validation/         shared sanitizers/validators
 lib/shopify/            server-only Storefront client + cart mutations
-lib/commerce/           data layer: getProducts/getProduct/search (demo ↔ live)
+lib/commerce/           data layer: getProducts/getProduct/search (Shopify only)
 lib/site.ts             brand + design tokens + APPROVED_COLLECTIONS allow-list
-data/demo.ts            demo catalogue
+data/demo.ts            occasion labels only (no sample products)
 types/                  shared commerce and account DTO types
 proxy.ts                session refresh/cleanup + CSRF seeding for account pages
 tests/run.mjs           dependency-free tests for auth/contact/account pure modules

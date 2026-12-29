@@ -1,10 +1,10 @@
 // Single commerce data layer. UI only calls these functions.
-// Demo data is used until SHOPIFY_* env vars are set, then live Storefront
-// API data replaces it automatically: every ACTIVE product published to the
-// Headless sales channel shows up — no tags/metafields required (category is
-// inferred, see categoryOf below).
+// Products come exclusively from Shopify: every ACTIVE product published
+// to the Headless sales channel shows up — no tags/metafields required
+// (category is inferred, see categoryOf below). Until the SHOPIFY_* env
+// vars are configured the catalogue is intentionally empty — there is no
+// sample/demo product data.
 import type { Product, Collection } from "@/types/commerce";
-import { demoProducts } from "@/data/demo";
 import { APPROVED_COLLECTIONS, CATEGORIES } from "@/lib/site";
 import { shopify, shopifyConfigured } from "@/lib/shopify/client";
 
@@ -18,7 +18,7 @@ const PRODUCT_FIELDS = `id handle title description tags productType createdAt u
     selectedOptions { name value } price { amount currencyCode } compareAtPrice { amount } image { url altText } } } }
   priceRange { minVariantPrice { amount currencyCode } }
   compareAtPriceRange { minVariantPrice { amount } }
-  metafields(identifiers: [{namespace:"custom",key:"fit"},{namespace:"custom",key:"fabric"},{namespace:"custom",key:"occasion"},{namespace:"custom",key:"category"}]) { key value }`;
+  metafields(identifiers: [{namespace:"custom",key:"fit"},{namespace:"custom",key:"fabric"},{namespace:"custom",key:"occasion"},{namespace:"custom",key:"category"},{namespace:"custom",key:"size_chart"}]) { key value }`;
 const money = (m?: { amount: string } | null) => (m ? parseFloat(m.amount) : undefined);
 function meta(mf: { key: string; value: string }[], k: string) { return mf?.find((m) => m.key === k)?.value; }
 
@@ -83,13 +83,14 @@ function normalize(g: GProduct, category: string): Product {
   return {
     id: g.id, handle: g.handle, title: g.title, description: g.description, category,
     tags: g.tags, fit: meta(g.metafields, "fit"), fabric: meta(g.metafields, "fabric"), occasion: meta(g.metafields, "occasion"),
+    sizeChart: meta(g.metafields, "size_chart"),
     images, variants, price: variants[0]?.price ?? 0, compareAtPrice: variants[0]?.compareAtPrice,
     available: variants.some((v) => v.available), createdAt: g.createdAt,
   };
 }
 
 export async function getProducts(): Promise<Product[]> {
-  if (!isLive) return demoProducts;
+  if (!isLive) return [];
   try {
     // Paginate the whole catalogue (newest first) so nothing is capped at 100.
     const nodes: GProduct[] = [];
@@ -106,7 +107,7 @@ export async function getProducts(): Promise<Product[]> {
     // Live catalogue is authoritative — even if temporarily empty, never
     // silently swap real Shopify data back to demo products.
     return nodes.map((g) => normalize(g, categoryOf(g)));
-  } catch (err) { console.error("[commerce] Shopify fetch failed, using demo catalogue.", err); return demoProducts; }
+  } catch (err) { console.error("[commerce] Shopify fetch failed, returning empty catalogue.", err); return []; }
 }
 export async function getProduct(handle: string) { return (await getProducts()).find((p) => p.handle === handle); }
 export async function getCollectionProducts(handle: string) {

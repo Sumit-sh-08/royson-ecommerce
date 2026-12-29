@@ -13,14 +13,14 @@ export const APPROVED_COLLECTIONS = [
 ] as const;
 export type ApprovedCollection = (typeof APPROVED_COLLECTIONS)[number];
 
-export const CATEGORIES: { slug: ApprovedCollection; label: string; blurb: string; image: string }[] = [
-  { slug: "suits", label: "Suits", blurb: "Two-piece tailoring for business and occasion.", image: "1519085360753-af0119f7cbe7" },
-  { slug: "formal-shirts", label: "Formal Shirts", blurb: "Crisp cottons for the working week.", image: "1596755094514-f87e34085b2c" },
-  { slug: "casual-shirts", label: "Casual Shirts", blurb: "Relaxed shirting, refined.", image: "1602810318383-e386cc2a3ccf" },
-  { slug: "pants", label: "Pants", blurb: "Tailored pants, cut clean.", image: "1473966968600-fa801b869a1a" },
-  { slug: "chinos", label: "Chinos", blurb: "Everyday cotton twill chinos.", image: "1594938298603-c8148c4dae35" },
-  { slug: "blazers", label: "Blazers", blurb: "Unstructured and tailored blazers.", image: "1507679799987-c73779587ccf" },
-  { slug: "coats-outerwear", label: "Coats & Outerwear", blurb: "Overcoats for colder months.", image: "1520975954732-35dd22299614" },
+export const CATEGORIES: { slug: ApprovedCollection; label: string; blurb: string; image?: string }[] = [
+  { slug: "suits", label: "Suits", blurb: "Two-piece tailoring for business and occasion." },
+  { slug: "formal-shirts", label: "Formal Shirts", blurb: "Crisp cottons for the working week." },
+  { slug: "casual-shirts", label: "Casual Shirts", blurb: "Relaxed shirting, refined." },
+  { slug: "pants", label: "Pants", blurb: "Tailored pants, cut clean." },
+  { slug: "chinos", label: "Chinos", blurb: "Everyday cotton twill chinos." },
+  { slug: "blazers", label: "Blazers", blurb: "Unstructured and tailored blazers." },
+  { slug: "coats-outerwear", label: "Coats & Outerwear", blurb: "Overcoats for colder months." },
 ];
 export const img = (id: string, w = 1200) =>
   `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=80`;

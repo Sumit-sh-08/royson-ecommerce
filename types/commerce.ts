@@ -8,6 +8,8 @@ export interface Product {
   id: string; handle: string; title: string; description: string;
   category: string; // approved collection handle
   tags: string[]; fit?: string; fabric?: string; occasion?: string;
+  /** Raw Shopify metafield custom.size_chart (JSON) — size-guide drawer. */
+  sizeChart?: string;
   images: ProductImage[]; variants: ProductVariant[];
   price: number; compareAtPrice?: number; available: boolean;
   createdAt: string; bestselling?: boolean;

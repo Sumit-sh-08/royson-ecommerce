@@ -48,10 +48,14 @@ function errorMessage(status: number, data: unknown): string {
 export function ContactForm({
   formToken,
   disabled,
+  whatsappFallbackUrl = null,
   initialOrder = "",
 }: {
   formToken: string | null;
   disabled: boolean;
+  /** When set (no Resend key configured), Send Message opens WhatsApp with
+   * the enquiry prefilled instead of posting to the email endpoint. */
+  whatsappFallbackUrl?: string | null;
   initialOrder?: string;
 }) {
   const [fullName, setFullName] = useState("");
@@ -64,11 +68,52 @@ export function ContactForm({
   const [sending, setSending] = useState(false);
   const [status, setStatus] = useState<Status>(null);
 
-  const blocked = disabled || !formToken;
+  const blocked = disabled || (!formToken && !whatsappFallbackUrl);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (sending || blocked) return;
+
+    if (whatsappFallbackUrl) {
+      const name = fullName.trim();
+      const mail = email.trim();
+      const subj = subject.trim();
+      const msg = message.trim();
+      const invalid = !name
+        ? "Please enter your full name."
+        : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)
+          ? "Please enter a valid email address."
+          : !subj
+            ? "Please enter a subject."
+            : msg.length < 10
+              ? "Please enter a message of at least 10 characters."
+              : null;
+      if (invalid) {
+        setStatus({ type: "error", message: invalid });
+        return;
+      }
+      const lines = [
+        `Hello ROYSON, I'm ${name}.`,
+        `Subject: ${subj}`,
+        "",
+        msg,
+        "",
+        `Email: ${mail}`,
+        ...(phone.trim() ? [`Phone: ${phone.trim()}`] : []),
+        ...(orderNumber.trim() ? [`Order number: ${orderNumber.trim()}`] : []),
+      ];
+      window.open(
+        `${whatsappFallbackUrl}?text=${encodeURIComponent(lines.join("\n"))}`,
+        "_blank",
+        "noopener,noreferrer",
+      );
+      setStatus({
+        type: "success",
+        message:
+          "Opening WhatsApp — press send there to deliver your message to ROYSON.",
+      });
+      return;
+    }
     setSending(true);
     setStatus(null);
     try {
@@ -125,7 +170,7 @@ export function ContactForm({
           <Check size={18} strokeWidth={1.75} aria-hidden="true" />
         </span>
         <h2 className="mt-4 font-serif text-2xl text-charcoal">
-          Message sent
+          {whatsappFallbackUrl ? "Opening WhatsApp" : "Message sent"}
         </h2>
         <p className="mt-2 max-w-md text-sm leading-relaxed text-neutral-600">
           {status.message}

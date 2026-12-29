@@ -12,6 +12,11 @@ const PRIVATE_NO_INDEX = [
 ];
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  experimental: {
+    // Tree-shake the icon set so only used lucide icons ship (mobile + desktop).
+    optimizePackageImports: ["lucide-react"],
+  },
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [

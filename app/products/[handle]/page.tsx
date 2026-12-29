@@ -4,6 +4,7 @@ import { getProduct, getProducts } from "@/lib/commerce";
 import { ProductDetail } from "@/components/products/ProductDetail";
 import { site } from "@/lib/site";
 import { inr } from "@/types/commerce";
+import { getPublicContactInfo } from "@/lib/contact/config";
 
 // New Shopify products render on demand (not in generateStaticParams) and
 // every page refreshes from Shopify at most once a minute.
@@ -29,5 +30,6 @@ export default async function ProductPage({ params }: { params: Promise<{ handle
     breadcrumb: { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Home" }, { "@type": "ListItem", position: 2, name: product.category }] },
   };
   void inr;
-  return (<><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} /><ProductDetail product={product} related={related} all={all} /></>);
+  const contact = getPublicContactInfo();
+  return (<><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} /><ProductDetail product={product} related={related} all={all} whatsappUrl={contact.whatsappUrl} businessEmail={contact.email} /></>);
 }

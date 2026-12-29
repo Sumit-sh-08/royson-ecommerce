@@ -1,13 +1,13 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "motion/react";
-import { Heart, Minus, Plus, X, Maximize2, Ruler, ChevronLeft, ChevronRight, Check } from "lucide-react";
+import { Heart, Minus, Plus, Maximize2, Ruler, ChevronLeft, ChevronRight } from "lucide-react";
 import { inr, type Product } from "@/types/commerce";
 import { useStore } from "@/components/providers/StoreProvider";
 import { ProductCard } from "./ProductCard";
+import { SizeGuideDrawer } from "./SizeGuideDrawer";
 
-export function ProductDetail({ product, related, all }: { product: Product; related: Product[]; all: Product[] }) {
+export function ProductDetail({ product, related, all, whatsappUrl = null, businessEmail = null }: { product: Product; related: Product[]; all: Product[]; whatsappUrl?: string | null; businessEmail?: string | null }) {
   const { addToCart, wishlist, toggleWishlist } = useStore();
   const colors = useMemo(() => [...new Set(product.variants.map((v) => v.color))], [product]);
   const sizes = useMemo(() => [...new Set(product.variants.map((v) => v.size))], [product]);
@@ -17,7 +17,7 @@ export function ProductDetail({ product, related, all }: { product: Product; rel
   const [imgIdx, setImgIdx] = useState(0);
   const [zoom, setZoom] = useState(false);
   const [origin, setOrigin] = useState("50% 50%");
-  const [sizeGuide, setSizeGuide] = useState(false);
+  const [sizeDrawerOpen, setSizeDrawerOpen] = useState(false);
   const [error, setError] = useState("");
   const variant = product.variants.find((v) => v.color === color && v.size === size);
   const wished = wishlist.includes(product.id);
@@ -46,7 +46,7 @@ export function ProductDetail({ product, related, all }: { product: Product; rel
           <div className="relative aspect-[3/4] cursor-zoom-in overflow-hidden bg-ivory" onMouseMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); setOrigin(`${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`); }}
             onMouseEnter={() => setZoom(true)} onMouseLeave={() => setZoom(false)} onClick={() => setImgIdx(imgIdx)} role="img" aria-label={product.images[imgIdx]?.alt}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={product.images[imgIdx]?.url} alt={product.images[imgIdx]?.alt || product.title} className="h-full w-full object-cover transition-transform duration-300" style={{ transform: zoom ? "scale(1.8)" : "scale(1)", transformOrigin: origin }} />
+            <img src={product.images[imgIdx]?.url} alt={product.images[imgIdx]?.alt || product.title} loading={imgIdx === 0 ? "eager" : "lazy"} className="h-full w-full object-cover transition-transform duration-300" style={{ transform: zoom ? "scale(1.8)" : "scale(1)", transformOrigin: origin }} />
             <button onClick={(e) => { e.stopPropagation(); setImgIdx((imgIdx + 1) % product.images.length); }} aria-label="Next image" className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90"><ChevronRight size={18} /></button>
             <button onClick={(e) => { e.stopPropagation(); setImgIdx((imgIdx - 1 + product.images.length) % product.images.length); }} aria-label="Previous image" className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90"><ChevronLeft size={18} /></button>
             <span className="absolute bottom-3 right-3 flex items-center gap-1 bg-white/90 px-2.5 py-1.5 text-[10px] tracking-[0.12em]"><Maximize2 size={12} /> {imgIdx + 1}/{product.images.length}</span>
@@ -77,7 +77,7 @@ export function ProductDetail({ product, related, all }: { product: Product; rel
           <div className="mt-6" id="size-group">
             <div className="flex items-center justify-between">
               <p className="text-[12px] tracking-[0.14em]">SIZE {size && <>— <span className="font-medium">{size}</span></>}</p>
-              <button onClick={() => setSizeGuide(true)} className="flex items-center gap-1.5 text-xs underline"><Ruler size={14} /> Size guide</button>
+              <button onClick={() => setSizeDrawerOpen(true)} className="flex items-center gap-1.5 text-xs underline"><Ruler size={14} /> Size guide</button>
             </div>
             <div className="mt-2.5 flex flex-wrap gap-2" role="radiogroup" aria-label="Select size">
               {sizes.map((s) => { const v = product.variants.find((x) => x.color === color && x.size === s); const unavail = v && !v.available; return (
@@ -123,20 +123,18 @@ export function ProductDetail({ product, related, all }: { product: Product; rel
         <button onClick={() => buy(false)} className="ml-auto flex-1 bg-charcoal py-3.5 text-[11px] tracking-[0.18em] text-white">ADD TO BAG{size ? ` — ${size}` : ""}</button>
       </div>
 
-      {/* Size guide */}
-      <AnimatePresence>
-        {sizeGuide && (
-          <>
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSizeGuide(false)} className="fixed inset-0 z-[80] bg-black/40" />
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 20 }} className="fixed inset-x-4 top-1/2 z-[81] mx-auto max-w-md -translate-y-1/2 bg-white p-6" role="dialog" aria-label="Size guide">
-              <div className="flex justify-between"><h2 className="font-serif text-xl">Size guide</h2><button onClick={() => setSizeGuide(false)} aria-label="Close size guide"><X size={20} /></button></div>
-              <table className="mt-4 w-full text-sm"><thead><tr className="border-b border-line text-left text-xs tracking-wider text-neutral-500"><th className="py-2">SIZE</th><th>CHEST (in)</th><th>WAIST (in)</th></tr></thead>
-                <tbody>{[["38", "38", "32"], ["40", "40", "34"], ["42", "42", "36"], ["44", "44", "38"], ["46", "46", "40"]].map(([s, c, w]) => <tr key={s} className="border-b border-line"><td className="py-2.5">{s}</td><td>{c}</td><td>{w}</td></tr>)}</tbody></table>
-              <p className="mt-3 flex gap-1.5 text-xs text-neutral-500"><Check size={14} /> Between sizes? Size up for tailored fits, down for relaxed fits.</p>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
+      {/* Size selection + size guide drawer */}
+      <SizeGuideDrawer
+        open={sizeDrawerOpen}
+        onClose={() => setSizeDrawerOpen(false)}
+        product={product}
+        color={color}
+        selectedSize={size}
+        onSelectSize={pickSize}
+        onAddToBag={() => buy(false)}
+        whatsappUrl={whatsappUrl}
+        businessEmail={businessEmail}
+      />
     </div>
   );
 }
