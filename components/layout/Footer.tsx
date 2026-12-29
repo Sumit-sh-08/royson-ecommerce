@@ -15,7 +15,7 @@ export function Footer({ contact }: { contact: PublicContactInfo }) {
       <div className="mx-auto max-w-[1500px] px-5 md:px-8">
         {/* Newsletter */}
         <div className="flex flex-col gap-6 border-b border-white/15 py-10 md:flex-row md:items-center md:justify-between">
-          <h2 className="text-xl font-medium">Get the latest on products and styling</h2>
+          <h2 className="text-xl font-medium">Notes from the tailor&apos;s bench</h2>
           {done ? (
             <p className="flex items-center gap-2 text-sm"><Check size={16} /> Thank you — you&apos;re on the list.</p>
           ) : (
@@ -56,7 +56,7 @@ export function Footer({ contact }: { contact: PublicContactInfo }) {
             <ul className="mt-4 space-y-3 text-[13px] text-white/70">
               <li><Link href="/shipping" className="hover:underline">Shipping &amp; Delivery</Link></li>
               <li><Link href="/returns" className="hover:underline">Returns &amp; Exchanges</Link></li>
-              <li><Link href="/size-guide" className="hover:underline">Perfect Fit Guide</Link></li>
+              <li><Link href="/size-guide" className="hover:underline">Fit Guide</Link></li>
               <li><Link href="/contact" className="hover:underline">Contact</Link></li>
               <li><Link href="/terms" className="hover:underline">Terms &amp; Conditions</Link></li>
             </ul>

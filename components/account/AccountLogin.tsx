@@ -85,7 +85,9 @@ export function AccountLogin({
   const errorMessage = error
     ? (ERROR_MESSAGES[error] ?? ERROR_MESSAGES.auth_failed)
     : null;
-  const visibleError = configured ? errorMessage : ERROR_MESSAGES.not_configured;
+  // When not configured, the grey "not available" panel below is the single
+  // notice — showing the red error too would duplicate the same message.
+  const visibleError = configured ? errorMessage : null;
   const loginHref = `/api/auth/login?next=${encodeURIComponent(next)}`;
 
   return (
