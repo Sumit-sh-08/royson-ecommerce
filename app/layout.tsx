@@ -6,7 +6,7 @@ import { getPublicContactInfo } from "@/lib/contact/config";
 import { StoreProvider } from "@/components/providers/StoreProvider";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { CartDrawer } from "@/components/cart/CartDrawer";
+import { CartDrawerGate } from "@/components/cart/CartDrawerGate";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
 const playfair = Playfair_Display({ variable: "--font-playfair", subsets: ["latin"], display: "swap" });
@@ -28,7 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Header />
           <main>{children}</main>
           <Footer contact={contact} />
-          <CartDrawer />
+          <CartDrawerGate />
         </StoreProvider>
       </body>
     </html>

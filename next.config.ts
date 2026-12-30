@@ -14,7 +14,7 @@ const PRIVATE_NO_INDEX = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   experimental: {
-    // Tree-shake the icon set so only used lucide icons ship (mobile + desktop).
+    // Faster builds and smaller client bundles for barrel icon imports.
     optimizePackageImports: ["lucide-react"],
   },
   images: {

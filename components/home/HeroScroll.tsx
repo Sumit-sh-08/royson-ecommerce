@@ -109,10 +109,8 @@ export function HeroScroll() {
       className="relative h-dvh bg-navy"
       aria-label="Campaign"
     >
-      <div className="sticky top-0 h-dvh overflow-hidden bg-[linear-gradient(#eadfc9,#e0d0b4)]">
-        {/* Mobile: image starts below the fixed header so the model's head
-            never sits behind the ROYSON TAILORS heading; desktop full-bleed. */}
-        <div className="absolute inset-x-0 bottom-0 top-16 md:inset-0">
+      <div className="sticky top-0 h-dvh overflow-hidden">
+        <div className="absolute inset-0">
           <Image
             src="/images/formal-sikh-man-plaid-suit.jpg"
             alt="Formal gentleman in a beige plaid suit with a green turban"

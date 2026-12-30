@@ -5,7 +5,13 @@ import { Heart, Minus, Plus, Maximize2, Ruler, ChevronLeft, ChevronRight } from 
 import { inr, type Product } from "@/types/commerce";
 import { useStore } from "@/components/providers/StoreProvider";
 import { ProductCard } from "./ProductCard";
-import { SizeGuideDrawer } from "./SizeGuideDrawer";
+import dynamic from "next/dynamic";
+
+// Fetched only after the size guide is first opened (see sizeDrawerMounted).
+const SizeGuideDrawer = dynamic(
+  () => import("./SizeGuideDrawer").then((m) => m.SizeGuideDrawer),
+  { ssr: false },
+);
 
 export function ProductDetail({ product, related, all, whatsappUrl = null, businessEmail = null }: { product: Product; related: Product[]; all: Product[]; whatsappUrl?: string | null; businessEmail?: string | null }) {
   const { addToCart, wishlist, toggleWishlist } = useStore();
@@ -18,6 +24,7 @@ export function ProductDetail({ product, related, all, whatsappUrl = null, busin
   const [zoom, setZoom] = useState(false);
   const [origin, setOrigin] = useState("50% 50%");
   const [sizeDrawerOpen, setSizeDrawerOpen] = useState(false);
+  const [sizeDrawerMounted, setSizeDrawerMounted] = useState(false);
   const [error, setError] = useState("");
   const variant = product.variants.find((v) => v.color === color && v.size === size);
   const wished = wishlist.includes(product.id);
@@ -46,7 +53,7 @@ export function ProductDetail({ product, related, all, whatsappUrl = null, busin
           <div className="relative aspect-[3/4] cursor-zoom-in overflow-hidden bg-ivory" onMouseMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); setOrigin(`${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`); }}
             onMouseEnter={() => setZoom(true)} onMouseLeave={() => setZoom(false)} onClick={() => setImgIdx(imgIdx)} role="img" aria-label={product.images[imgIdx]?.alt}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={product.images[imgIdx]?.url} alt={product.images[imgIdx]?.alt || product.title} loading={imgIdx === 0 ? "eager" : "lazy"} className="h-full w-full object-cover transition-transform duration-300" style={{ transform: zoom ? "scale(1.8)" : "scale(1)", transformOrigin: origin }} />
+            <img src={product.images[imgIdx]?.url} alt={product.images[imgIdx]?.alt || product.title} className="h-full w-full object-cover transition-transform duration-300" style={{ transform: zoom ? "scale(1.8)" : "scale(1)", transformOrigin: origin }} />
             <button onClick={(e) => { e.stopPropagation(); setImgIdx((imgIdx + 1) % product.images.length); }} aria-label="Next image" className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90"><ChevronRight size={18} /></button>
             <button onClick={(e) => { e.stopPropagation(); setImgIdx((imgIdx - 1 + product.images.length) % product.images.length); }} aria-label="Previous image" className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90"><ChevronLeft size={18} /></button>
             <span className="absolute bottom-3 right-3 flex items-center gap-1 bg-white/90 px-2.5 py-1.5 text-[10px] tracking-[0.12em]"><Maximize2 size={12} /> {imgIdx + 1}/{product.images.length}</span>
@@ -77,7 +84,7 @@ export function ProductDetail({ product, related, all, whatsappUrl = null, busin
           <div className="mt-6" id="size-group">
             <div className="flex items-center justify-between">
               <p className="text-[12px] tracking-[0.14em]">SIZE {size && <>— <span className="font-medium">{size}</span></>}</p>
-              <button onClick={() => setSizeDrawerOpen(true)} className="flex items-center gap-1.5 text-xs underline"><Ruler size={14} /> Size guide</button>
+              <button onClick={() => { setSizeDrawerMounted(true); setSizeDrawerOpen(true); }} className="flex items-center gap-1.5 text-xs underline"><Ruler size={14} /> Size guide</button>
             </div>
             <div className="mt-2.5 flex flex-wrap gap-2" role="radiogroup" aria-label="Select size">
               {sizes.map((s) => { const v = product.variants.find((x) => x.color === color && x.size === s); const unavail = v && !v.available; return (
@@ -123,18 +130,20 @@ export function ProductDetail({ product, related, all, whatsappUrl = null, busin
         <button onClick={() => buy(false)} className="ml-auto flex-1 bg-charcoal py-3.5 text-[11px] tracking-[0.18em] text-white">ADD TO BAG{size ? ` — ${size}` : ""}</button>
       </div>
 
-      {/* Size selection + size guide drawer */}
-      <SizeGuideDrawer
-        open={sizeDrawerOpen}
-        onClose={() => setSizeDrawerOpen(false)}
-        product={product}
-        color={color}
-        selectedSize={size}
-        onSelectSize={pickSize}
-        onAddToBag={() => buy(false)}
-        whatsappUrl={whatsappUrl}
-        businessEmail={businessEmail}
-      />
+      {/* Size selection + size guide drawer (lazy chunk, first open) */}
+      {sizeDrawerMounted && (
+        <SizeGuideDrawer
+          open={sizeDrawerOpen}
+          onClose={() => setSizeDrawerOpen(false)}
+          product={product}
+          color={color}
+          selectedSize={size}
+          onSelectSize={pickSize}
+          onAddToBag={() => buy(false)}
+          whatsappUrl={whatsappUrl}
+          businessEmail={businessEmail}
+        />
+      )}
     </div>
   );
 }

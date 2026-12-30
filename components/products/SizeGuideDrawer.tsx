@@ -111,6 +111,9 @@ export function SizeGuideDrawer({
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     const el = tableScrollRef.current;
     if (!el || e.button !== 0) return;
+    // Let clicks on the unit toggle / info buttons land — capturing the
+    // pointer here would steal their click and the toggle would never fire.
+    if ((e.target as Element).closest("button, a")) return;
     dragRef.current = { x: e.clientX, left: el.scrollLeft };
     el.setPointerCapture(e.pointerId);
   };
