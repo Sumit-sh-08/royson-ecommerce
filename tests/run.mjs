@@ -29,6 +29,8 @@ const sourceFiles = [
   "lib/auth/session.ts",
   "lib/contact/token.ts",
   "lib/contact/validation.ts",
+  "lib/site.ts",
+  "lib/commerce/category.ts",
   "lib/contact/email.ts",
   "lib/contact/rate-limit.ts",
   "lib/validation/index.ts",
@@ -106,6 +108,7 @@ const oauthMod = load("lib/auth/oauth.js");
 const contactToken = load("lib/contact/token.js");
 const contactValidation = load("lib/contact/validation.js");
 const contactEmail = load("lib/contact/email.js");
+const categoryMod = load("lib/commerce/category.js");
 const rateLimit = load("lib/contact/rate-limit.js");
 const validation = load("lib/validation/index.js");
 const accountValidation = load("lib/account/validation.js");
@@ -811,6 +814,55 @@ await testAsync("OAuth ID token verification and code exchange", async () => {
     globalThis.fetch = realFetch;
     setEnv(BASE_ENV);
   }
+});
+
+// ---------------------------------------------------------------------------
+// Shopify product → storefront category mapping
+// ---------------------------------------------------------------------------
+
+test("categoryForProduct files each garment type into its own category", () => {
+  const c = (input) => categoryMod.categoryForProduct({ title: "", ...input });
+  // Shirts (from title, product type, Shopify category and collections)
+  assert.equal(c({ title: "Navy Linen Shirt" }), "formal-shirts");
+  assert.equal(c({ title: "Casual Summer Shirt" }), "casual-shirts");
+  assert.equal(c({ title: "Slim Fit Dress Shirt" }), "formal-shirts");
+  assert.equal(c({ title: "Oxford Weave", productType: "Shirt" }), "formal-shirts");
+  assert.equal(c({ title: "Oxford Weave", productType: "Casual Shirt" }), "casual-shirts");
+  assert.equal(c({ title: "Everyday Tee", productType: "T-Shirt" }), "casual-shirts");
+  assert.equal(c({ title: "Sky Blue", collections: [{ handle: "shirts", title: "Shirts" }] }), "formal-shirts");
+  assert.equal(c({ title: "Sky Blue Casual", collections: [{ handle: "shirts" }] }), "casual-shirts");
+  assert.equal(c({ title: "Sky Blue", shopifyCategory: "Shirts" }), "formal-shirts");
+  assert.equal(c({ title: "Sky Blue", shopifyCategory: "apparel clothing dress shirts" }), "formal-shirts");
+  assert.equal(c({ title: "Sky Blue", handle: "sky-casual-shirt" }), "casual-shirts");
+  // Suits, pants/trousers, chinos, blazers, coats & outerwear
+  assert.equal(c({ title: "Charcoal Two Piece Suit" }), "suits");
+  assert.equal(c({ title: "Evening Look", collections: [{ handle: "suits" }] }), "suits");
+  assert.equal(c({ title: "Slim Fit Trousers" }), "pants");
+  assert.equal(c({ title: "Everyday", productType: "Pants" }), "pants");
+  assert.equal(c({ title: "Tapered Chino Pants" }), "chinos");
+  assert.equal(c({ title: "Navy Blazer" }), "blazers");
+  assert.equal(c({ title: "Classic Fit", productType: "Sport Coat" }), "blazers");
+  assert.equal(c({ title: "Wool Overcoat" }), "coats-outerwear");
+  assert.equal(c({ title: "Winter Staple", collections: [{ handle: "coats-outerwear", title: "Coats & Outerwear" }] }), "coats-outerwear");
+  assert.equal(c({ title: "Commuter Jacket" }), "coats-outerwear");
+  // Waistcoats have no standalone storefront category — filed under Suits.
+  assert.equal(c({ title: "Single Breasted Waistcoat" }), "suits");
+});
+
+test("categoryForProduct honours explicit Shopify signals over the title", () => {
+  const c = (input) => categoryMod.categoryForProduct({ title: "", ...input });
+  assert.equal(c({ title: "Formal Shirt", metafieldCategory: "casual-shirts" }), "casual-shirts");
+  assert.equal(c({ title: "Linen Shirt", collections: [{ handle: "suits" }] }), "suits");
+  assert.equal(c({ title: "Mystery", shopifyCategory: "Tuxedos", productType: "Shirt" }), "suits");
+  assert.equal(c({ title: "Mystery", tags: ["trousers", "new-arrival"] }), "pants");
+  assert.equal(c({ title: "Mystery", tags: ["blazer"] }), "blazers");
+});
+
+test("categoryForProduct falls back to new-arrivals when nothing matches", () => {
+  const c = (input) => categoryMod.categoryForProduct({ title: "", ...input });
+  assert.equal(c({ title: "Gift Card" }), "new-arrivals");
+  assert.equal(c({}), "new-arrivals");
+  assert.equal(c({ title: "Mystery", tags: ["linen", "bestseller"] }), "new-arrivals");
 });
 
 // ---------------------------------------------------------------------------
