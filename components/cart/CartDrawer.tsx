@@ -73,7 +73,8 @@ export function CartDrawer() {
                   ) : (
                     <>
                       <button onClick={() => { void checkout(); }} className="mt-4 flex w-full items-center justify-center gap-2 bg-charcoal py-4 text-[12px] tracking-[0.2em] text-white"><Lock size={14} /> CHECKOUT</button>
-                      <p className="mt-2 text-center text-[11px] leading-relaxed text-neutral-500">Demo mode — no payment is simulated. Connect Shopify (see README) to redirect to Shopify&apos;s secure checkout, where your existing Razorpay setup handles payment.</p>
+                      <p className="mt-2 text-center text-[11px] leading-relaxed text-neutral-500">Online checkout is unavailable at the moment. Please try again shortly — orders are completed securely through Shopify checkout.</p>
+                      {checkoutError && <p role="alert" className="mt-2 text-xs leading-relaxed text-red-900">{checkoutError}</p>}
                     </>
                   )}
                   <Link href="/collections/new-arrivals" onClick={() => setCartOpen(false)} className="mt-3 block text-center text-xs underline">Continue shopping</Link>

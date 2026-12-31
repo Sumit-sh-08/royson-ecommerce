@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { SlidersHorizontal, X, ChevronDown, Heart, Plus } from "lucide-react";
 import { inr, type Product } from "@/types/commerce";
+import { priceRange, effectiveMaxPrice } from "@/lib/commerce/filter";
 import { ProductCard } from "@/components/products/ProductCard";
 import { useStore } from "@/components/providers/StoreProvider";
 
@@ -25,7 +26,9 @@ export function CollectionView({ products, mode = "standard" }: { products: Prod
   const [fits, setFits] = useState<string[]>(initialFit ? [initialFit] : []);
   const [fabrics, setFabrics] = useState<string[]>([]);
   const [occasions, setOccasions] = useState<string[]>(initialOccasion ? [initialOccasion] : []);
-  const [maxPrice, setMaxPrice] = useState(30000);
+  // null = no cap: every eligible product shows by default, whatever its
+  // price. The slider only constrains once the shopper moves it.
+  const [maxPrice, setMaxPrice] = useState<number | null>(null);
   const [inStockOnly, setInStockOnly] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const [shown, setShown] = useState(12);
@@ -38,8 +41,10 @@ export function CollectionView({ products, mode = "standard" }: { products: Prod
     fits: [...new Set(products.map((p) => p.fit).filter(Boolean) as string[])].sort(),
     fabrics: [...new Set(products.map((p) => p.fabric).filter(Boolean) as string[])].sort(),
     occasions: [...new Set(products.map((p) => p.occasion).filter(Boolean) as string[])].sort(),
-    max: Math.max(...products.map((p) => p.price), 1000),
+    // Dynamic range from actual Shopify prices — no hardcoded ceiling.
+    ...priceRange(products),
   }), [products]);
+  const effectiveMax = effectiveMaxPrice(maxPrice, facets.max);
 
   const filtered = useMemo(() => {
     let list = products.filter((p) =>
@@ -48,16 +53,17 @@ export function CollectionView({ products, mode = "standard" }: { products: Prod
       (!fits.length || (p.fit && fits.includes(p.fit))) &&
       (!fabrics.length || (p.fabric && fabrics.includes(p.fabric))) &&
       (!occasions.length || (p.occasion && occasions.includes(p.occasion))) &&
-      p.price <= maxPrice && (!inStockOnly || p.available));
+      p.price <= effectiveMax && (!inStockOnly || p.available));
     list = [...list].sort((a, b) =>
       sort === "price-asc" ? a.price - b.price : sort === "price-desc" ? b.price - a.price :
       sort === "newest" ? +new Date(b.createdAt) - +new Date(a.createdAt) :
       sort === "bestselling" ? Number(b.bestselling || false) - Number(a.bestselling || false) : 0);
     return list;
-  }, [products, sizes, colors, fits, fabrics, occasions, maxPrice, inStockOnly, sort]);
+  }, [products, sizes, colors, fits, fabrics, occasions, effectiveMax, inStockOnly, sort]);
 
-  const activeCount = sizes.length + colors.length + fits.length + fabrics.length + occasions.length + (inStockOnly ? 1 : 0);
-  const clear = () => { setSizes([]); setColors([]); setFits([]); setFabrics([]); setOccasions([]); setInStockOnly(false); setMaxPrice(facets.max); };
+  const priceActive = maxPrice !== null && maxPrice < facets.max;
+  const activeCount = sizes.length + colors.length + fits.length + fabrics.length + occasions.length + (inStockOnly ? 1 : 0) + (priceActive ? 1 : 0);
+  const clear = () => { setSizes([]); setColors([]); setFits([]); setFabrics([]); setOccasions([]); setInStockOnly(false); setMaxPrice(null); setShown(12); };
   const toggle = (arr: string[], set: (v: string[]) => void, v: string) => set(arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
 
   const Filters = (
@@ -68,8 +74,8 @@ export function CollectionView({ products, mode = "standard" }: { products: Prod
       <Group title="Fabric">{facets.fabrics.map((s) => <Check key={s} label={s} on={fabrics.includes(s)} fn={() => toggle(fabrics, setFabrics, s)} />)}</Group>
       <Group title="Occasion">{facets.occasions.map((s) => <Check key={s} label={s} on={occasions.includes(s)} fn={() => toggle(occasions, setOccasions, s)} />)}</Group>
       <Group title="Price">
-        <label className="text-sm text-neutral-600" htmlFor="price-range">Up to ₹{maxPrice.toLocaleString("en-IN")}</label>
-        <input id="price-range" type="range" min={1000} max={facets.max} step={500} value={maxPrice} onChange={(e) => setMaxPrice(+e.target.value)} className="mt-2 w-full accent-[#191919]" />
+        <label className="text-sm text-neutral-600" htmlFor="price-range">Up to ₹{effectiveMax.toLocaleString("en-IN")}</label>
+        <input id="price-range" type="range" min={facets.min} max={facets.max} step={500} value={effectiveMax} onChange={(e) => setMaxPrice(+e.target.value)} className="mt-2 w-full accent-[#191919]" />
       </Group>
       <label className="flex cursor-pointer items-center gap-2 text-sm"><input type="checkbox" checked={inStockOnly} onChange={(e) => setInStockOnly(e.target.checked)} className="h-4 w-4 accent-[#191919]" /> In stock only</label>
       {activeCount > 0 && <button onClick={clear} className="text-xs tracking-[0.12em] underline">CLEAR ALL ({activeCount})</button>}

@@ -1,0 +1,13 @@
+# Netlify deployment for Next.js (SSR + API routes + ISR).
+# Netlify's native Next.js runtime (@netlify/plugin-nextjs) auto-detects
+# Next.js; this file only pins the build command so CI builds are explicit.
+# Environment variables (server-side) must be set in Netlify dashboard:
+#   SHOPIFY_STORE_DOMAIN, SHOPIFY_STOREFRONT_ACCESS_TOKEN,
+#   SHOPIFY_STOREFRONT_API_VERSION=2026-10, NEXT_PUBLIC_SITE_URL
+# See SHOPIFY_SETUP.md. Do NOT add a static publish dir / output=export.
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"

@@ -3,10 +3,14 @@
 // in its own category page — shirts under shirts, trousers under pants,
 // and so on — with no manual storefront bookkeeping.
 //
-// Explicit signals win, in this order: the `custom.category` metafield,
-// Shopify's standard product category, the product's collections, its
-// product type, then its tags. The product title/handle keywords are the
-// last resort for a plainly-created product ("Navy Linen Shirt").
+// Explicit signals win, in this order: the `custom.category` metafield
+// override, then the Shopify Product Type (primary), then Shopify's
+// standard product category, collections, tags, and finally the product
+// title/handle keywords for a plainly-created product ("Navy Linen Shirt").
+// A *specific* hit in an earlier tier wins outright (no conflicting later
+// rule can override it); a bare generic "Shirt" is ambiguous, so it never
+// blocks a specific hit from a later tier — formal-vs-casual is then
+// decided from the product's other words.
 // Anything still unmatched stays visible under New Arrivals until the
 // owner files it in Shopify, at which point it moves automatically.
 //
@@ -47,7 +51,7 @@ function matchText(raw: string): Hit {
   if (/\bshackets?\b/.test(t)) return "coats-outerwear";
   if (/\bblazers?\b/.test(t)) return "blazers";
   if (/\bchinos?\b/.test(t)) return "chinos";
-  if (/\b(tuxedos?|pant\s+suits?|two\s+piece\s+suits?|three\s+piece\s+suits?)\b/.test(t)) return "suits";
+  if (/\b(tuxedos?|pant\s+suits?|two\s+piece\s+suits?|three\s+piece\s+suits?|[23]\s+piece\s+suits?)\b/.test(t)) return "suits";
   if (/\bsuits?\b/.test(t)) return "suits";
   if (/\b(trousers?|pants?|slacks?)\b/.test(t)) return "pants";
   if (/\b(formal|dress|business)\s+shirts?\b/.test(t)) return "formal-shirts";
@@ -60,22 +64,24 @@ function matchText(raw: string): Hit {
 
 export function categoryForProduct(input: ProductCategoryInput): ApprovedCollection | "new-arrivals" {
   const collections = input.collections ?? [];
-  // Explicit Shopify signals, strongest first.
-  const strongSources: string[] = [
-    input.metafieldCategory || "",
-    input.shopifyCategory || "",
-    ...collections.flatMap((c) => [c.handle || "", c.title || ""]),
-    input.productType || "",
-    ...(input.tags ?? []),
+  // Tiered by priority: metafield override → Product Type → Shopify
+  // category → collections → tags. Within a tier, the first specific hit
+  // wins; a generic-shirt hit only sets a flag resolved at the end.
+  const tiers: string[][] = [
+    [input.metafieldCategory || ""],
+    [input.productType || ""],
+    [input.shopifyCategory || ""],
+    collections.flatMap((c) => [c.handle || "", c.title || ""]),
+    input.tags ?? [],
   ];
+  const strongSources: string[] = tiers.flat();
 
   let genericShirt = false;
-  for (const src of strongSources) {
-    const hit = matchText(src);
-    if (hit === "generic-shirt") {
-      genericShirt = true;
-    } else if (hit) {
-      return hit;
+  for (const tier of tiers) {
+    for (const src of tier) {
+      const hit = matchText(src);
+      if (hit === "generic-shirt") genericShirt = true;
+      else if (hit) return hit;
     }
   }
 

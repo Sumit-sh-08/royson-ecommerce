@@ -9,6 +9,7 @@ import {
   fetchCart,
   updateBuyerIdentity,
   mapCart,
+  ShopifyCartError,
   type CartBuyerIdentityUpdateResult,
 } from "@/lib/shopify/cart";
 import { getCustomerAuthConfig } from "@/lib/auth/config";
@@ -51,8 +52,28 @@ type GCartEnvelope = {
   cartCreate?: { cart: never } | null;
 };
 
+/** Validate client-supplied cart lines before they reach Shopify. */
+function validLines(value: unknown): { merchandiseId: string; quantity: number }[] | null {
+  if (!Array.isArray(value) || !value.length) return null;
+  const lines: { merchandiseId: string; quantity: number }[] = [];
+  for (const l of value as Record<string, unknown>[]) {
+    if (!l || typeof l !== "object") return null;
+    const merchandiseId = l.merchandiseId;
+    const quantity = typeof l.quantity === "number" ? l.quantity : 1;
+    if (typeof merchandiseId !== "string" || !merchandiseId.startsWith("gid://shopify/ProductVariant/")) return null;
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 99) return null;
+    lines.push({ merchandiseId, quantity });
+  }
+  return lines;
+}
+
 export async function POST(req: Request) {
-  if (!shopifyConfigured) return json({ error: "demo" }, 409);
+  if (!shopifyConfigured) {
+    return json(
+      { error: "shopify_not_configured", message: "Online ordering is unavailable right now. Please contact us or try again later." },
+      503,
+    );
+  }
 
   const parsed: unknown = await req.json().catch(() => null);
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
@@ -63,12 +84,11 @@ export async function POST(req: Request) {
   try {
     switch (b.action) {
       case "add": {
+        const lines = validLines(b.lines);
+        if (!lines) return json({ error: "invalid_request", message: "Please choose a valid size, colour and quantity." }, 400);
         const cart = typeof b.cartId === "string" && b.cartId
-          ? await addLines(
-              b.cartId,
-              Array.isArray(b.lines) ? b.lines : [],
-            )
-          : await createCart(Array.isArray(b.lines) ? b.lines : []);
+          ? await addLines(b.cartId, lines)
+          : await createCart(lines);
         const env = cart as GCartEnvelope;
         return json(mapCart(env.cartLinesAdd?.cart || env.cartCreate!.cart));
       }
@@ -95,8 +115,10 @@ export async function POST(req: Request) {
         return json(mapCart(cart.cartDiscountCodesUpdate.cart));
       }
       case "fetch": {
+        // Empty cartId = connectivity probe (StoreProvider): 200 here and
+        // 503 above when Shopify is not configured distinguish the two.
         if (typeof b.cartId !== "string" || !b.cartId) {
-          return json({ error: "invalid_request" }, 400);
+          return json({ id: null, checkoutUrl: null, lines: [] });
         }
         const r = await fetchCart(b.cartId);
         return json(mapCart(r.cart));
@@ -143,14 +165,22 @@ export async function POST(req: Request) {
       default:
         return json({ error: "unknown_action" }, 400);
     }
-  } catch {
+  } catch (err) {
+    if (err instanceof ShopifyCartError) {
+      // Shopify userError messages are customer-safe (e.g. sold out).
+      return json(
+        { error: "cart_rejected", message: err.message, userErrors: err.userErrors.map((e) => e.message) },
+        422,
+      );
+    }
     // Never leak upstream error details or tokens to the browser.
+    console.error("[api/cart] Shopify cart request failed:", err instanceof Error ? err.message : err);
     return json(
       {
         error: "cart_unavailable",
         message: "We couldn't update your bag right now. Please try again.",
       },
-      500,
+      502,
     );
   }
 }

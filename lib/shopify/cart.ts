@@ -3,20 +3,56 @@
 // Shopify keeps handling payment. No custom payment code lives here.
 import "server-only";
 import { shopify } from "./client";
-const LINE = `id quantity merchandise { ... on ProductVariant { id title selectedOptions { name value } product { title handle featuredImage { url altText } } price { amount } } }`;
+const LINE = `id quantity merchandise { ... on ProductVariant { id title selectedOptions { name value } product { title handle featuredImage { url altText } } price { amount } compareAtPrice { amount } availableForSale } }`;
 const CART = `id checkoutUrl totalQuantity cost { subtotalAmount { amount currencyCode } } lines(first: 50) { edges { node { ${LINE} } } }`;
+const USER_ERRORS = `userErrors { field message code }`;
+
+type CartUserError = { field?: (string | null)[] | null; message: string; code?: string };
+export class ShopifyCartError extends Error {
+  readonly userErrors: CartUserError[];
+  constructor(userErrors: CartUserError[]) {
+    super(userErrors.map((e) => e.message).join("; ") || "Shopify rejected this cart change.");
+    this.name = "ShopifyCartError";
+    this.userErrors = userErrors;
+  }
+}
+
+/** Cart mutations return HTTP 200 with userErrors — surface them, don't
+ * silently treat a rejected (e.g. sold-out) line as a successful cart. */
+export function unwrapCartPayload<T extends { userErrors?: CartUserError[] | null }>(payload: T | null | undefined): T {
+  if (!payload) throw new ShopifyCartError([{ message: "Shopify did not return a cart. Please try again." }]);
+  if (payload.userErrors?.length) throw new ShopifyCartError(payload.userErrors);
+  return payload;
+}
 type GCart = { id: string; checkoutUrl: string; totalQuantity: number; cost: { subtotalAmount: { amount: string } }; lines: { edges: { node: { id: string; quantity: number; merchandise: { id: string; title: string; selectedOptions: { name: string; value: string }[]; product: { title: string; handle: string; featuredImage?: { url: string } }; price: { amount: string } } } }[] } };
 
-export const createCart = (lines: { merchandiseId: string; quantity: number }[]) =>
-  shopify<{ cartCreate: { cart: GCart } }>(`mutation($lines:[CartLineInput!]!){ cartCreate(input:{lines:$lines}) { cart { ${CART} } } }`, { lines }, 0);
-export const addLines = (cartId: string, lines: { merchandiseId: string; quantity: number }[]) =>
-  shopify<{ cartLinesAdd: { cart: GCart } }>(`mutation($id:ID!,$lines:[CartLineInput!]!){ cartLinesAdd(cartId:$id,lines:$lines){ cart { ${CART} } } }`, { id: cartId, lines }, 0);
-export const updateLines = (cartId: string, lines: { id: string; quantity: number }[]) =>
-  shopify<{ cartLinesUpdate: { cart: GCart } }>(`mutation($id:ID!,$lines:[CartLineUpdateInput!]!){ cartLinesUpdate(cartId:$id,lines:$lines){ cart { ${CART} } } }`, { id: cartId, lines }, 0);
-export const removeLines = (cartId: string, lineIds: string[]) =>
-  shopify<{ cartLinesRemove: { cart: GCart } }>(`mutation($id:ID!,$ids:[ID!]!){ cartLinesRemove(cartId:$id,lineIds:$ids){ cart { ${CART} } } }`, { id: cartId, ids: lineIds }, 0);
-export const applyDiscount = (cartId: string, code: string) =>
-  shopify<{ cartDiscountCodesUpdate: { cart: GCart } }>(`mutation($id:ID!,$codes:[String!]!){ cartDiscountCodesUpdate(cartId:$id,discountCodes:$codes){ cart { ${CART} } } }`, { id: cartId, codes: [code] }, 0);
+export const createCart = async (lines: { merchandiseId: string; quantity: number }[]) => {
+  const r = await shopify<{ cartCreate: { cart: GCart; userErrors?: CartUserError[] } }>(`mutation($lines:[CartLineInput!]!){ cartCreate(input:{lines:$lines}) { cart { ${CART} } ${USER_ERRORS} } }`, { lines }, 0, { noStore: true });
+  unwrapCartPayload(r.cartCreate);
+  if (!r.cartCreate.cart) throw new ShopifyCartError([{ message: "Shopify could not create your bag. Please try again." }]);
+  return r;
+};
+export const addLines = async (cartId: string, lines: { merchandiseId: string; quantity: number }[]) => {
+  const r = await shopify<{ cartLinesAdd: { cart: GCart; userErrors?: CartUserError[] } }>(`mutation($id:ID!,$lines:[CartLineInput!]!){ cartLinesAdd(cartId:$id,lines:$lines){ cart { ${CART} } ${USER_ERRORS} } }`, { id: cartId, lines }, 0, { noStore: true });
+  unwrapCartPayload(r.cartLinesAdd);
+  if (!r.cartLinesAdd?.cart) throw new ShopifyCartError([{ message: "This item could not be added to your bag. It may have sold out." }]);
+  return r;
+};
+export const updateLines = async (cartId: string, lines: { id: string; quantity: number }[]) => {
+  const r = await shopify<{ cartLinesUpdate: { cart: GCart; userErrors?: CartUserError[] } }>(`mutation($id:ID!,$lines:[CartLineUpdateInput!]!){ cartLinesUpdate(cartId:$id,lines:$lines){ cart { ${CART} } ${USER_ERRORS} } }`, { id: cartId, lines }, 0, { noStore: true });
+  unwrapCartPayload(r.cartLinesUpdate);
+  return r;
+};
+export const removeLines = async (cartId: string, lineIds: string[]) => {
+  const r = await shopify<{ cartLinesRemove: { cart: GCart; userErrors?: CartUserError[] } }>(`mutation($id:ID!,$ids:[ID!]!){ cartLinesRemove(cartId:$id,lineIds:$ids){ cart { ${CART} } ${USER_ERRORS} } }`, { id: cartId, ids: lineIds }, 0, { noStore: true });
+  unwrapCartPayload(r.cartLinesRemove);
+  return r;
+};
+export const applyDiscount = async (cartId: string, code: string) => {
+  const r = await shopify<{ cartDiscountCodesUpdate: { cart: GCart; userErrors?: CartUserError[] } }>(`mutation($id:ID!,$codes:[String!]!){ cartDiscountCodesUpdate(cartId:$id,discountCodes:$codes){ cart { ${CART} } ${USER_ERRORS} } }`, { id: cartId, codes: [code] }, 0, { noStore: true });
+  unwrapCartPayload(r.cartDiscountCodesUpdate);
+  return r;
+};
 export const fetchCart = (cartId: string) =>
   shopify<{ cart: GCart | null }>(`query($id:ID!){ cart(id:$id){ ${CART} } }`, { id: cartId }, 0);
 

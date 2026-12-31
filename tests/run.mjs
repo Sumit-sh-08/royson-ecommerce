@@ -31,6 +31,9 @@ const sourceFiles = [
   "lib/contact/validation.ts",
   "lib/site.ts",
   "lib/commerce/category.ts",
+  "lib/commerce/filter.ts",
+  "lib/shopify/client.ts",
+  "lib/shopify/cart.ts",
   "lib/contact/email.ts",
   "lib/contact/rate-limit.ts",
   "lib/validation/index.ts",
@@ -109,6 +112,9 @@ const contactToken = load("lib/contact/token.js");
 const contactValidation = load("lib/contact/validation.js");
 const contactEmail = load("lib/contact/email.js");
 const categoryMod = load("lib/commerce/category.js");
+const filterMod = load("lib/commerce/filter.js");
+const shopifyClientMod = load("lib/shopify/client.js");
+const shopifyCartMod = load("lib/shopify/cart.js");
 const rateLimit = load("lib/contact/rate-limit.js");
 const validation = load("lib/validation/index.js");
 const accountValidation = load("lib/account/validation.js");
@@ -863,6 +869,82 @@ test("categoryForProduct falls back to new-arrivals when nothing matches", () =>
   assert.equal(c({ title: "Gift Card" }), "new-arrivals");
   assert.equal(c({}), "new-arrivals");
   assert.equal(c({ title: "Mystery", tags: ["linen", "bestseller"] }), "new-arrivals");
+});
+
+// ---------------------------------------------------------------------------
+// Shopify sync regressions: spec mapping, Product Type priority, pricing,
+// missing optional data, config diagnostics, cart userErrors
+// ---------------------------------------------------------------------------
+
+test("spec mapping: every listed Product Type lands in its collection", () => {
+  const c = (productType) => categoryMod.categoryForProduct({ title: "Untitled Piece", productType });
+  for (const t of ["Suit", "Suits", "Two Piece Suit", "Three Piece Suit", "Tuxedo", "two-piece-suit", "  SUIT "]) assert.equal(c(t), "suits", t);
+  for (const t of ["Formal Shirt", "Formal Shirts", "Dress Shirt", "Business Shirt"]) assert.equal(c(t), "formal-shirts", t);
+  assert.equal(c("Shirt"), "formal-shirts"); // bare Shirt defaults formal (existing behaviour)
+  for (const t of ["Casual Shirt", "Casual Shirts"]) assert.equal(c(t), "casual-shirts", t);
+  for (const t of ["Pant", "Pants", "Trouser", "Trousers"]) assert.equal(c(t), "pants", t);
+  for (const t of ["Chino", "Chinos"]) assert.equal(c(t), "chinos", t);
+  for (const t of ["Blazer", "Blazers", "Sport Coat"]) assert.equal(c(t), "blazers", t);
+  for (const t of ["Coat", "Coats", "Overcoat", "Jacket", "Outerwear"]) assert.equal(c(t), "coats-outerwear", t);
+});
+
+test("Product Type is primary after custom.category; conflicts resolve by tier", () => {
+  const c = (input) => categoryMod.categoryForProduct({ title: "", ...input });
+  // metafield override beats Product Type
+  assert.equal(c({ productType: "Suit", metafieldCategory: "blazers" }), "blazers");
+  // Product Type beats a conflicting collection/tag
+  assert.equal(c({ productType: "Blazer", collections: [{ handle: "suits" }], tags: ["suit"] }), "blazers");
+  assert.equal(c({ productType: "Trousers", collections: [{ handle: "chinos" }] }), "pants");
+  // Generic Product Type "Shirt" does not block a specific Shopify category
+  assert.equal(c({ productType: "Shirt", shopifyCategory: "Tuxedos" }), "suits");
+  // Generic Product Type + casual words → casual shirts
+  assert.equal(c({ productType: "Shirt", title: "Weekend Casual Shirt" }), "casual-shirts");
+});
+
+test("products above ₹30,000 are visible by default (no hardcoded cap)", () => {
+  const products = [{ price: 1299 }, { price: 45000 }, { price: 99999 }];
+  const range = filterMod.priceRange(products);
+  assert.equal(range.max, 99999);
+  assert.equal(filterMod.effectiveMaxPrice(null, range.max), 99999);
+  assert.equal(filterMod.withinMaxPrice(products[1], null, range.max), true);
+  assert.equal(filterMod.withinMaxPrice(products[2], null, range.max), true);
+  // ...until the shopper actually moves the slider
+  assert.equal(filterMod.withinMaxPrice(products[1], 30000, range.max), false);
+  // Empty catalogue: sane defaults, no crash
+  assert.deepEqual(filterMod.priceRange([]), { min: 0, max: 1000 });
+});
+
+test("missing optional metafields / collections / tags never break categorisation", () => {
+  const c = (input) => categoryMod.categoryForProduct({ title: "", ...input });
+  assert.equal(c({ title: "Suit", metafieldCategory: null, shopifyCategory: null, productType: null, tags: undefined, collections: undefined }), "suits");
+  assert.equal(c({ title: "Mystery", metafieldCategory: null, tags: [] }), "new-arrivals");
+  assert.equal(c({}), "new-arrivals");
+});
+
+test("shopify client normalises domains and reports missing config by name only", () => {
+  assert.equal(shopifyClientMod.normalizeStoreDomain("https://Example.myshopify.com/"), "example.myshopify.com");
+  assert.equal(shopifyClientMod.normalizeStoreDomain("example.myshopify.com/api/x"), "example.myshopify.com");
+  assert.equal(shopifyClientMod.normalizeStoreDomain(""), "");
+  assert.equal(shopifyClientMod.normalizeStoreDomain(undefined), "");
+  const cfg = shopifyClientMod.getShopifyConfig();
+  assert.equal(typeof cfg.configured, "boolean");
+  assert.ok(Array.isArray(cfg.missing));
+  assert.equal(cfg.token, undefined); // config diagnostics never expose credential values
+  // Error types exist so API routes can distinguish 503 from 502
+  assert.ok(new shopifyClientMod.ShopifyNotConfiguredError(["SHOPIFY_STORE_DOMAIN"]) instanceof Error);
+  assert.match(new shopifyClientMod.ShopifyNotConfiguredError(["SHOPIFY_STORE_DOMAIN"]).message, /SHOPIFY_STORE_DOMAIN/);
+});
+
+test("cart userErrors (e.g. sold out) throw instead of faking success", () => {
+  assert.throws(
+    () => shopifyCartMod.unwrapCartPayload({ cart: { id: "x" }, userErrors: [{ message: "Variant is sold out", code: "SOLD_OUT" }] }),
+    /sold out/i,
+  );
+  assert.throws(() => shopifyCartMod.unwrapCartPayload(null), /Shopify/);
+  const good = { cart: { id: "x" }, userErrors: [] };
+  assert.equal(shopifyCartMod.unwrapCartPayload(good), good);
+  // Variant selection: gid shape is what the API route validates
+  assert.match("gid://shopify/ProductVariant/123", /^gid:\/\/shopify\/ProductVariant\//);
 });
 
 // ---------------------------------------------------------------------------

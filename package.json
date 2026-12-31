@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node tests/run.mjs"
+    "test": "node tests/run.mjs",
+    "shopify:check": "node scripts/shopify-check.mjs"
   },
   "dependencies": {
     "gsap": "^3.15.1",

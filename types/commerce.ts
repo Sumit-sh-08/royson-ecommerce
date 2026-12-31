@@ -12,7 +12,7 @@ export interface Product {
   sizeChart?: string;
   images: ProductImage[]; variants: ProductVariant[];
   price: number; compareAtPrice?: number; available: boolean;
-  createdAt: string; bestselling?: boolean;
+  createdAt: string; updatedAt?: string; productType?: string; bestselling?: boolean;
 }
 export interface Collection { handle: string; title: string; description: string; image?: string }
 export interface CartLine { lineId?: string; variantId: string; productId: string; handle: string; title: string; size: string; color: string; price: number; qty: number; image: string }

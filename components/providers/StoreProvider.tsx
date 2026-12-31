@@ -1,6 +1,6 @@
 "use client";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import type { Product, ProductVariant, Cart, CartLine } from "@/types/commerce";
+import type { Product, ProductVariant, Cart } from "@/types/commerce";
 
 type Ctx = {
   cart: Cart; cartOpen: boolean; setCartOpen: (v: boolean) => void;
@@ -36,10 +36,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const w = localStorage.getItem(WKEY); if (w) setWishlist(JSON.parse(w));
     } catch { /* corrupted storage */ }
     loaded.current = true;
-    // Probe live mode once (409 in demo) — also rehydrates a Shopify cart.
+    // Probe live mode once (503 when Shopify is not configured) — also
+    // rehydrates a Shopify cart.
     fetch("/api/cart", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "fetch", cartId: "" }) })
       .then(async (r) => {
-        if (r.status === 409) return;
+        if (!r.ok) return;
         setLive(true);
         const saved = localStorage.getItem("royson-shopify-cart");
         if (saved) {
@@ -62,17 +63,25 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   async function shopifyCall(body: Record<string, unknown>): Promise<CartApiResponse> {
     const res = await fetch("/api/cart", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    if (!res.ok) throw new Error("cart api");
-    const c = (await res.json()) as CartApiResponse;
+    const data = (await res.json().catch(() => null)) as (CartApiResponse & { message?: string }) | null;
+    if (!res.ok) throw new Error(data?.message || "We couldn't update your bag right now. Please try again.");
+    const c = data as CartApiResponse;
     if (typeof c.id === "string") localStorage.setItem("royson-shopify-cart", c.id);
     setCart({ id: c.id, checkoutUrl: c.checkoutUrl, lines: Array.isArray(c.lines) ? c.lines : [] });
     return c;
   }
 
+  /** Professional, honest failure — never a fake/demo cart. */
+  function cartFailure(err: unknown) {
+    setCheckoutError(err instanceof Error && err.message ? err.message : "We couldn't update your bag right now. Please try again.");
+    setCartOpen(true);
+  }
+
   async function performCheckout(cartId?: string, fallbackUrl?: string) {
     if (checkoutInFlight.current) return;
     if (!live) {
-      setCartOpen(true); // demo mode: drawer explains Shopify/Razorpay connection
+      setCheckoutError("Online checkout is unavailable right now. Please try again later or contact us for help placing your order.");
+      setCartOpen(true);
       return;
     }
     if (!cartId) {
@@ -109,34 +118,41 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }
 
   const addToCart: Ctx["addToCart"] = async (p, v, qty = 1, buyNow = false) => {
-    if (!v.available) return;
-    if (live) {
-      try {
-        const c = await shopifyCall({ action: "add", cartId: cart.id, lines: [{ merchandiseId: v.id, quantity: qty }] });
-        if (buyNow) await performCheckout(c.id, c.checkoutUrl);
-        else setCartOpen(true);
-        return;
-      } catch {
-        setLive(false); // fall through to demo cart below
-      }
+    void p; // title/image come back from Shopify with the real cart line
+    if (!v.available) {
+      cartFailure(new Error("This item has just sold out. Please choose another size or colour."));
+      return;
     }
-    setCart((prev) => {
-      const lines = [...prev.lines]; const idx = lines.findIndex((l) => l.variantId === v.id);
-      if (idx >= 0) lines[idx] = { ...lines[idx], qty: lines[idx].qty + qty };
-      else lines.push({ variantId: v.id, productId: p.id, handle: p.handle, title: p.title, size: v.size, color: v.color, price: v.price, qty, image: p.images[0]?.url || "" } satisfies CartLine);
-      return { ...prev, lines };
-    });
-    setCartOpen(true);
+    if (!live) {
+      cartFailure(new Error("We couldn't add this to your bag because online ordering is unavailable right now. Please try again later."));
+      return;
+    }
+    try {
+      const c = await shopifyCall({ action: "add", cartId: cart.id, lines: [{ merchandiseId: v.id, quantity: qty }] });
+      if (buyNow) await performCheckout(c.id, c.checkoutUrl);
+      else setCartOpen(true);
+    } catch (err) {
+      cartFailure(err);
+    }
   };
   const checkout: Ctx["checkout"] = () => performCheckout(cart.id, cart.checkoutUrl);
   const updateQty = (key: string, qty: number) => {
     const line = cart.lines.find((l) => (l.lineId || l.variantId) === key); if (!line) return;
-    if (live && cart.id && line.lineId) shopifyCall({ action: "update", cartId: cart.id, lines: [{ id: line.lineId, quantity: qty }] }).catch(() => {});
+    if (live && cart.id && line.lineId) {
+      // Shopify is authoritative: apply its returned cart, surface failures.
+      void shopifyCall({ action: "update", cartId: cart.id, lines: [{ id: line.lineId, quantity: Math.max(0, qty) }] }).catch(cartFailure);
+      return;
+    }
+    // Legacy line restored from older local storage (no Shopify line id):
+    // editable locally, but it cannot check out until re-added via Shopify.
     setCart((c) => ({ ...c, lines: c.lines.map((l) => ((l.lineId || l.variantId) === key ? { ...l, qty } : l)).filter((l) => l.qty > 0) }));
   };
   const removeLine = (key: string) => {
     const line = cart.lines.find((l) => (l.lineId || l.variantId) === key); if (!line) return;
-    if (live && cart.id && line.lineId) shopifyCall({ action: "remove", cartId: cart.id, lineIds: [line.lineId] }).catch(() => {});
+    if (live && cart.id && line.lineId) {
+      void shopifyCall({ action: "remove", cartId: cart.id, lineIds: [line.lineId] }).catch(cartFailure);
+      return;
+    }
     setCart((c) => ({ ...c, lines: c.lines.filter((l) => (l.lineId || l.variantId) !== key) }));
   };
   const applyDiscount = async (code: string) => {
