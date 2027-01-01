@@ -13,6 +13,8 @@ html { scroll-behavior: smooth; }
 body { background: #fff; color: #191919; font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 ::selection { background: #1C2836; color: #fff; }
 :focus-visible { outline: 2px solid #1C2836; outline-offset: 2px; }
+/* Navy outline is invisible on the black sections/footer — use white there. */
+.bg-black :focus-visible, footer :focus-visible, .bg-navy :focus-visible { outline-color: #FFFFFF; }
 /* Hero banner category links — matched to the reference site's computed
    style: 24px GT America, white, 30px line height (Inter/system fallback
    until/unless GT America webfonts are licensed and loaded). */

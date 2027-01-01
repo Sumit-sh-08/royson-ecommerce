@@ -2,7 +2,6 @@
 import { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { SlidersHorizontal, X, ChevronDown, Heart, Plus } from "lucide-react";
 import { inr, type Product } from "@/types/commerce";
@@ -15,11 +14,11 @@ const COLOR_HEX: Record<string, string> = { charcoal: "#333", navy: "#1C2836", w
 type Sort = "featured" | "newest" | "price-asc" | "price-desc" | "bestselling";
 const SORTS: [Sort, string][] = [["featured", "Featured"], ["newest", "Newest"], ["price-asc", "Price: Low to High"], ["price-desc", "Price: High to Low"], ["bestselling", "Bestselling"]];
 
-export function CollectionView({ products, mode = "standard" }: { products: Product[]; mode?: "standard" | "new-arrivals" }) {
+// Initial fit/occasion filters arrive as server-passed props (not
+// useSearchParams) so the grid server-renders immediately instead of
+// waiting behind a Suspense skeleton for hydration — better LCP/CLS.
+export function CollectionView({ products, mode = "standard", initialFit = "", initialOccasion = "" }: { products: Product[]; mode?: "standard" | "new-arrivals"; initialFit?: string; initialOccasion?: string }) {
   const isNew = mode === "new-arrivals";
-  const searchParams = useSearchParams();
-  const initialFit = searchParams.get("fit") || "";
-  const initialOccasion = searchParams.get("occasion") || "";
   const [sort, setSort] = useState<Sort>("featured");
   const [sizes, setSizes] = useState<string[]>([]);
   const [colors, setColors] = useState<string[]>([]);
@@ -211,7 +210,7 @@ function SuitsupplyTile({ product }: { product: Product }) {
         <div className="mt-1.5 flex items-center justify-between gap-2">
           <p className="text-[13px]">
             {inr(product.price)}
-            {product.compareAtPrice && <span className="ml-2 text-neutral-400 line-through">{inr(product.compareAtPrice)}</span>}
+            {product.compareAtPrice && <span className="ml-2 text-neutral-500 line-through">{inr(product.compareAtPrice)}</span>}
           </p>
           <span className="flex items-center gap-1" aria-label={`Colours: ${colors.join(", ")}`}>
             {colors.slice(0, 4).map((c) => <span key={c} title={c} className="h-2.5 w-2.5 rounded-full border border-line" style={{ background: COLOR_HEX[c.toLowerCase()] || "#ccc" }} />)}

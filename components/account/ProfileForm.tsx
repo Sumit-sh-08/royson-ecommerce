@@ -88,7 +88,7 @@ export function ProfileForm({
   }
 
   const inputClass =
-    "w-full border border-line bg-white px-4 py-3 text-sm text-charcoal outline-none transition-colors placeholder:text-neutral-400 focus:border-navy disabled:bg-ivory/60 disabled:text-neutral-500";
+    "w-full border border-line bg-white px-4 py-3 text-sm text-charcoal outline-none transition-colors placeholder:text-neutral-500 focus:border-navy disabled:bg-ivory/60 disabled:text-neutral-500";
 
   return (
     <form
@@ -139,7 +139,7 @@ export function ProfileForm({
       </div>
 
       <div className="mt-8 border-t border-line pt-6">
-        <h2 className="text-[11px] tracking-[0.2em] text-neutral-400">
+        <h2 className="text-[11px] tracking-[0.2em] text-neutral-500">
           SIGN-IN & CONTACT DETAILS
         </h2>
         <p className="mt-2 text-xs leading-relaxed text-neutral-500">

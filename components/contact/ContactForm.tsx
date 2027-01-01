@@ -8,7 +8,7 @@ type Status =
   | null;
 
 const inputClass =
-  "w-full border border-line bg-white px-4 py-3 text-sm text-charcoal outline-none transition-colors placeholder:text-neutral-400 focus:border-navy disabled:cursor-not-allowed disabled:bg-ivory/60 disabled:text-neutral-500";
+  "w-full border border-line bg-white px-4 py-3 text-sm text-charcoal outline-none transition-colors placeholder:text-neutral-500 focus:border-navy disabled:cursor-not-allowed disabled:bg-ivory/60 disabled:text-neutral-500";
 const labelClass =
   "mb-1.5 block text-[11px] tracking-[0.16em] text-neutral-500";
 
@@ -195,7 +195,7 @@ export function ContactForm({
         >
           <AlertCircle
             size={16}
-            className="mt-0.5 shrink-0 text-neutral-400"
+            className="mt-0.5 shrink-0 text-neutral-500"
             aria-hidden="true"
           />
           <span>
@@ -225,7 +225,7 @@ export function ContactForm({
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <label htmlFor="contact-name" className={labelClass}>
-            FULL NAME <span className="text-neutral-400">*</span>
+            FULL NAME <span className="text-neutral-500">*</span>
           </label>
           <input
             id="contact-name"
@@ -242,7 +242,7 @@ export function ContactForm({
         </div>
         <div>
           <label htmlFor="contact-email" className={labelClass}>
-            EMAIL ADDRESS <span className="text-neutral-400">*</span>
+            EMAIL ADDRESS <span className="text-neutral-500">*</span>
           </label>
           <input
             id="contact-email"
@@ -260,7 +260,7 @@ export function ContactForm({
         </div>
         <div>
           <label htmlFor="contact-phone" className={labelClass}>
-            PHONE NUMBER <span className="text-neutral-400">(OPTIONAL)</span>
+            PHONE NUMBER <span className="text-neutral-500">(OPTIONAL)</span>
           </label>
           <input
             id="contact-phone"
@@ -277,7 +277,7 @@ export function ContactForm({
         </div>
         <div>
           <label htmlFor="contact-order" className={labelClass}>
-            ORDER NUMBER <span className="text-neutral-400">(OPTIONAL)</span>
+            ORDER NUMBER <span className="text-neutral-500">(OPTIONAL)</span>
           </label>
           <input
             id="contact-order"
@@ -295,7 +295,7 @@ export function ContactForm({
 
       <div>
         <label htmlFor="contact-subject" className={labelClass}>
-          SUBJECT <span className="text-neutral-400">*</span>
+          SUBJECT <span className="text-neutral-500">*</span>
         </label>
         <input
           id="contact-subject"
@@ -312,7 +312,7 @@ export function ContactForm({
 
       <div>
         <label htmlFor="contact-message" className={labelClass}>
-          MESSAGE <span className="text-neutral-400">*</span>
+          MESSAGE <span className="text-neutral-500">*</span>
         </label>
         <textarea
           id="contact-message"

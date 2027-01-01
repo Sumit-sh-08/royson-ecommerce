@@ -19,7 +19,7 @@ function DetailRow({
 }) {
   return (
     <div className="flex flex-col gap-1 border-b border-line py-4 last:border-b-0 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
-      <dt className="text-[11px] tracking-[0.16em] text-neutral-400">
+      <dt className="text-[11px] tracking-[0.16em] text-neutral-500">
         {label.toUpperCase()}
       </dt>
       <dd className="text-sm text-charcoal sm:text-right">{children}</dd>
@@ -130,7 +130,7 @@ export function AccountOverview({ profile }: { profile: CustomerProfileDTO }) {
       <section aria-labelledby="account-shortcuts">
         <h2
           id="account-shortcuts"
-          className="text-[11px] tracking-[0.2em] text-neutral-400"
+          className="text-[11px] tracking-[0.2em] text-neutral-500"
         >
           QUICK LINKS
         </h2>
@@ -153,7 +153,7 @@ export function AccountOverview({ profile }: { profile: CustomerProfileDTO }) {
                     </span>
                     <ChevronRight
                       size={16}
-                      className="shrink-0 text-neutral-400 transition-transform group-hover:translate-x-0.5 group-hover:text-charcoal"
+                      className="shrink-0 text-neutral-500 transition-transform group-hover:translate-x-0.5 group-hover:text-charcoal"
                       aria-hidden="true"
                     />
                   </span>

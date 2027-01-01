@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
 import { X, Minus, Plus, Trash2, ShoppingBag, Lock } from "lucide-react";
 import { useStore } from "@/components/providers/StoreProvider";
@@ -34,12 +35,11 @@ export function CartDrawer() {
                 <ul className="flex-1 divide-y divide-line overflow-y-auto px-6">
                   {cart.lines.map((l) => (
                     <li key={key(l)} className="flex gap-4 py-5">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={l.image} alt="" className="h-24 w-[72px] shrink-0 object-cover" />
+                      <Image src={l.image} alt="" width={72} height={96} sizes="72px" className="h-24 w-[72px] shrink-0 object-cover" />
                       <div className="min-w-0 flex-1">
                         <div className="flex justify-between gap-2">
                           <Link href={`/products/${l.handle}`} onClick={() => setCartOpen(false)} className="text-sm leading-snug hover:underline">{l.title}</Link>
-                          <button onClick={() => removeLine(key(l))} aria-label={`Remove ${l.title}`} className="text-neutral-400 hover:text-charcoal"><Trash2 size={16} /></button>
+                          <button onClick={() => removeLine(key(l))} aria-label={`Remove ${l.title}`} className="text-neutral-500 hover:text-charcoal"><Trash2 size={16} /></button>
                         </div>
                         <p className="mt-1 text-xs text-neutral-500">{l.color} · Size {l.size}</p>
                         <div className="mt-3 flex items-center justify-between">

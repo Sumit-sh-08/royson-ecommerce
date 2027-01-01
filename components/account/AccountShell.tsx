@@ -21,7 +21,7 @@ export function AccountShell({
   return (
     <div className="min-h-screen bg-[#FBFAF7]">
       <div className="mx-auto max-w-[1280px] px-4 pb-24 pt-24 md:px-8 md:pt-28">
-        <p className="text-[11px] tracking-[0.2em] text-neutral-400">
+        <p className="text-[11px] tracking-[0.2em] text-neutral-500">
           <Link href="/" className="hover:underline">
             HOME
           </Link>{" "}
@@ -42,7 +42,7 @@ export function AccountShell({
           <aside className="lg:sticky lg:top-24 lg:h-fit">
             <div className="border border-line bg-white">
               <div className="border-b border-line px-5 py-5">
-                <p className="text-[10px] tracking-[0.22em] text-neutral-400">
+                <p className="text-[10px] tracking-[0.22em] text-neutral-500">
                   SIGNED IN AS
                 </p>
                 <p className="mt-1 truncate font-serif text-xl text-charcoal">

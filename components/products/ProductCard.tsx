@@ -43,7 +43,7 @@ export function ProductCard({ product }: { product: Product }) {
         <Link href={`/products/${product.handle}`} className="mt-1.5 block text-[13px] leading-snug hover:underline">{product.title}</Link>
         <p className="mt-0.5 text-[13px]">
           <span>{inr(product.price)}</span>
-          {product.compareAtPrice && <span className="ml-2 text-neutral-400 line-through">{inr(product.compareAtPrice)}</span>}
+          {product.compareAtPrice && <span className="ml-2 text-neutral-500 line-through">{inr(product.compareAtPrice)}</span>}
         </p>
         {!product.available && <p className="text-[11px] text-neutral-500">Sold out</p>}
       </div>

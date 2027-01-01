@@ -20,8 +20,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return { title, description, alternates: { canonical: `/collections/${slug}` }, openGraph: { title, description } };
 }
 
-export default async function CollectionPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function CollectionPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ fit?: string | string[]; occasion?: string | string[] }> }) {
   const { slug } = await params;
+  const sp = await searchParams;
+  const first = (v?: string | string[]) => (Array.isArray(v) ? v[0] || "" : v || "");
   const breadcrumb = [
     { "@type": "ListItem", position: 1, name: "Home", item: "/" },
     { "@type": "ListItem", position: 2, name: slug === "new-arrivals" ? "New Arrivals" : CATEGORIES.find((c) => c.slug === slug)?.label || "Collections", item: `/collections/${slug}` },
@@ -54,7 +56,7 @@ export default async function CollectionPage({ params }: { params: Promise<{ slu
         </div>
       )}
       <Suspense fallback={<div className="mx-auto max-w-[1500px] animate-pulse px-4 py-10 md:px-8"><div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">{Array.from({ length: 8 }).map((_, i) => <div key={i} className="aspect-[3/4] bg-ivory" />)}</div></div>}>
-        <CollectionView products={products} mode={slug === "new-arrivals" ? "new-arrivals" : "standard"} />
+        <CollectionView products={products} mode={slug === "new-arrivals" ? "new-arrivals" : "standard"} initialFit={first(sp.fit)} initialOccasion={first(sp.occasion)} />
       </Suspense>
     </>
   );

@@ -5,6 +5,7 @@ import { getPublicContactInfo } from "@/lib/contact/config";
 export const metadata: Metadata = {
   title: "Size Guide",
   description: "ROYSON size guide for suits, shirts, pants and chinos.",
+  alternates: { canonical: "/size-guide" },
 };
 
 export default function Page() {

@@ -12,7 +12,7 @@ export function AccountErrorState({
 }) {
   return (
     <div className="flex flex-col items-center justify-center border border-line bg-white px-6 py-16 text-center">
-      <AlertCircle size={28} strokeWidth={1.5} className="text-neutral-400" aria-hidden="true" />
+      <AlertCircle size={28} strokeWidth={1.5} className="text-neutral-500" aria-hidden="true" />
       <h2 className="mt-4 font-serif text-2xl">{title}</h2>
       <p className="mt-2 max-w-md text-sm leading-relaxed text-neutral-500">
         {message}

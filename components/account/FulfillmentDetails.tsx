@@ -20,7 +20,7 @@ export function FulfillmentDetails({
         <Truck
           size={17}
           strokeWidth={1.6}
-          className="mt-0.5 shrink-0 text-neutral-400"
+          className="mt-0.5 shrink-0 text-neutral-500"
           aria-hidden="true"
         />
         <p>
@@ -90,7 +90,7 @@ export function FulfillmentDetails({
             <dl className="mt-4 grid gap-3 border-t border-line pt-4 text-sm sm:grid-cols-2">
               {estimated && !Number.isNaN(new Date(estimated).getTime()) && (
                 <div>
-                  <dt className="text-[10px] tracking-[0.16em] text-neutral-400">
+                  <dt className="text-[10px] tracking-[0.16em] text-neutral-500">
                     ESTIMATED DELIVERY
                   </dt>
                   <dd className="mt-1 text-charcoal">
@@ -106,7 +106,7 @@ export function FulfillmentDetails({
                   const trackingUrl = safeHttpUrl(tracking.url);
                   return (
                     <div key={`${fulfillment.id}-tracking-${trackingIndex}`}>
-                      <dt className="text-[10px] tracking-[0.16em] text-neutral-400">
+                      <dt className="text-[10px] tracking-[0.16em] text-neutral-500">
                         TRACKING
                       </dt>
                       <dd className="mt-1 space-y-1 text-charcoal">
@@ -139,7 +139,7 @@ export function FulfillmentDetails({
                 })
               ) : (
                 <div>
-                  <dt className="text-[10px] tracking-[0.16em] text-neutral-400">
+                  <dt className="text-[10px] tracking-[0.16em] text-neutral-500">
                     TRACKING
                   </dt>
                   <dd className="mt-1 text-[13px] text-neutral-500">

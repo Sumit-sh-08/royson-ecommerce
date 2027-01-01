@@ -81,7 +81,7 @@ export default async function TrackingPage() {
             <article key={order.id} className="border border-line bg-white">
               <div className="flex flex-col gap-4 border-b border-line px-5 py-4 md:flex-row md:items-center md:justify-between md:px-6">
                 <div>
-                  <p className="text-[10px] tracking-[0.2em] text-neutral-400">
+                  <p className="text-[10px] tracking-[0.2em] text-neutral-500">
                     ORDER
                   </p>
                   <p className="mt-0.5 font-serif text-xl text-charcoal">

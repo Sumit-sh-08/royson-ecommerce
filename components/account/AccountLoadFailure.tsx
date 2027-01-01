@@ -21,7 +21,7 @@ export function AccountLoadFailure({
   return (
     <div className="min-h-screen bg-[#FBFAF7]">
       <div className="mx-auto max-w-xl px-4 pb-24 pt-28 md:px-8 md:pt-32">
-        <p className="text-[11px] tracking-[0.2em] text-neutral-400">
+        <p className="text-[11px] tracking-[0.2em] text-neutral-500">
           <Link href="/" className="hover:underline">
             HOME
           </Link>{" "}
@@ -31,7 +31,7 @@ export function AccountLoadFailure({
           <AlertCircle
             size={28}
             strokeWidth={1.5}
-            className="mx-auto text-neutral-400"
+            className="mx-auto text-neutral-500"
             aria-hidden="true"
           />
           <h1 className="mt-4 font-serif text-3xl text-charcoal">{title}</h1>

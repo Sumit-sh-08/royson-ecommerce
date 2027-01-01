@@ -99,7 +99,7 @@ function addressLines(address: CustomerAddressDTO): string[] {
 }
 
 const inputClass =
-  "w-full border border-line bg-white px-4 py-3 text-sm text-charcoal outline-none transition-colors placeholder:text-neutral-400 focus:border-navy disabled:bg-ivory/60 disabled:text-neutral-500";
+  "w-full border border-line bg-white px-4 py-3 text-sm text-charcoal outline-none transition-colors placeholder:text-neutral-500 focus:border-navy disabled:bg-ivory/60 disabled:text-neutral-500";
 const labelClass =
   "mb-1.5 block text-[11px] tracking-[0.16em] text-neutral-500";
 
@@ -389,7 +389,7 @@ export function AddressBook({
           <div className="mt-6 grid gap-5 sm:grid-cols-2">
             <div>
               <label htmlFor="addr-first" className={labelClass}>
-                FIRST NAME <span className="text-neutral-400">*</span>
+                FIRST NAME <span className="text-neutral-500">*</span>
               </label>
               <input
                 id="addr-first"
@@ -421,7 +421,7 @@ export function AddressBook({
 
             <div className="sm:col-span-2">
               <label htmlFor="addr-company" className={labelClass}>
-                COMPANY <span className="text-neutral-400">(OPTIONAL)</span>
+                COMPANY <span className="text-neutral-500">(OPTIONAL)</span>
               </label>
               <input
                 id="addr-company"
@@ -437,7 +437,7 @@ export function AddressBook({
 
             <div className="sm:col-span-2">
               <label htmlFor="addr-line1" className={labelClass}>
-                ADDRESS LINE 1 <span className="text-neutral-400">*</span>
+                ADDRESS LINE 1 <span className="text-neutral-500">*</span>
               </label>
               <input
                 id="addr-line1"
@@ -454,7 +454,7 @@ export function AddressBook({
 
             <div className="sm:col-span-2">
               <label htmlFor="addr-line2" className={labelClass}>
-                ADDRESS LINE 2 <span className="text-neutral-400">(OPTIONAL)</span>
+                ADDRESS LINE 2 <span className="text-neutral-500">(OPTIONAL)</span>
               </label>
               <input
                 id="addr-line2"
@@ -470,7 +470,7 @@ export function AddressBook({
 
             <div>
               <label htmlFor="addr-city" className={labelClass}>
-                CITY <span className="text-neutral-400">*</span>
+                CITY <span className="text-neutral-500">*</span>
               </label>
               <input
                 id="addr-city"
@@ -487,7 +487,7 @@ export function AddressBook({
             <div>
               <label htmlFor="addr-zone" className={labelClass}>
                 STATE / PROVINCE CODE{" "}
-                <span className="text-neutral-400">(OPTIONAL)</span>
+                <span className="text-neutral-500">(OPTIONAL)</span>
               </label>
               <input
                 id="addr-zone"
@@ -520,7 +520,7 @@ export function AddressBook({
             </div>
             <div>
               <label htmlFor="addr-country" className={labelClass}>
-                COUNTRY <span className="text-neutral-400">*</span>
+                COUNTRY <span className="text-neutral-500">*</span>
               </label>
               <select
                 id="addr-country"
@@ -545,7 +545,7 @@ export function AddressBook({
 
             <div className="sm:col-span-2">
               <label htmlFor="addr-phone" className={labelClass}>
-                PHONE NUMBER <span className="text-neutral-400">(OPTIONAL)</span>
+                PHONE NUMBER <span className="text-neutral-500">(OPTIONAL)</span>
               </label>
               <input
                 id="addr-phone"
@@ -620,7 +620,7 @@ export function AddressBook({
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-[11px] tracking-[0.2em] text-neutral-400">
+        <h2 className="text-[11px] tracking-[0.2em] text-neutral-500">
           ADDRESS BOOK ({addresses.length})
         </h2>
         {!mode && addresses.length > 0 && (
@@ -740,7 +740,7 @@ export function AddressBook({
                           REMOVE
                         </button>
                       ) : (
-                        <span className="ml-auto text-[10px] leading-relaxed text-neutral-400">
+                        <span className="ml-auto text-[10px] leading-relaxed text-neutral-500">
                           Default address
                         </span>
                       )}

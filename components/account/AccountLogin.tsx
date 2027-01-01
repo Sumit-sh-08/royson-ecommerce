@@ -93,7 +93,7 @@ export function AccountLogin({
   return (
     <div className="min-h-screen bg-[#FBFAF7]">
       <div className="mx-auto max-w-[1180px] px-4 pb-24 pt-24 md:px-8 md:pt-28">
-        <p className="text-[11px] tracking-[0.2em] text-neutral-400">
+        <p className="text-[11px] tracking-[0.2em] text-neutral-500">
           <Link href="/" className="hover:underline">
             HOME
           </Link>{" "}
@@ -143,7 +143,7 @@ export function AccountLogin({
           </div>
 
           <div className="p-6 sm:p-10 md:p-12">
-            <p className="text-[10px] tracking-[0.24em] text-neutral-400 lg:hidden">
+            <p className="text-[10px] tracking-[0.24em] text-neutral-500 lg:hidden">
               ROYSON ACCOUNT
             </p>
             <h2 className="mt-2 font-serif text-3xl text-charcoal md:text-[34px]">
@@ -194,7 +194,7 @@ export function AccountLogin({
 
                 <div className="my-6 flex items-center gap-3" aria-hidden="true">
                   <span className="h-px flex-1 bg-line" />
-                  <span className="text-[10px] tracking-[0.2em] text-neutral-400">
+                  <span className="text-[10px] tracking-[0.2em] text-neutral-500">
                     OR
                   </span>
                   <span className="h-px flex-1 bg-line" />
@@ -219,7 +219,7 @@ export function AccountLogin({
                       spellCheck={false}
                       placeholder="you@example.com"
                       aria-describedby="login-email-help"
-                      className="w-full border border-line bg-white px-4 py-3 text-sm text-charcoal outline-none transition-colors placeholder:text-neutral-400 focus:border-navy"
+                      className="w-full border border-line bg-white px-4 py-3 text-sm text-charcoal outline-none transition-colors placeholder:text-neutral-500 focus:border-navy"
                     />
                     <p
                       id="login-email-help"
@@ -254,7 +254,7 @@ export function AccountLogin({
               Sign-in is hosted securely by Shopify. ROYSON never sees or stores
               your password.
             </p>
-            <p className="mt-5 text-[11px] leading-relaxed text-neutral-400">
+            <p className="mt-5 text-[11px] leading-relaxed text-neutral-500">
               By continuing you agree to our{" "}
               <Link href="/terms" className="underline underline-offset-2 hover:text-charcoal">
                 Terms &amp; Conditions

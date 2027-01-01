@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Collections", description: "Browse R
 export default function CollectionsIndex() {
   return (
     <div className="mx-auto max-w-[1500px] px-4 pb-20 pt-28 md:px-8">
-      <p className="text-[11px] tracking-[0.2em] text-neutral-400"><Link href="/" className="hover:underline">HOME</Link> / COLLECTIONS</p>
+      <p className="text-[11px] tracking-[0.2em] text-neutral-500"><Link href="/" className="hover:underline">HOME</Link> / COLLECTIONS</p>
       <h1 className="mt-3 font-serif text-4xl md:text-5xl">Collections</h1>
       <div className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-3">
         {CATEGORIES.map((c) => (

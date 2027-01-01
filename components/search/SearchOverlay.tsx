@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
 import { Search, X, Clock, ArrowRight, Loader2 } from "lucide-react";
 import { inr } from "@/types/commerce";
@@ -53,7 +54,7 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
               <Search size={24} />
               <label className="sr-only" htmlFor="site-search">Search products</label>
               <input id="site-search" ref={inputRef} value={q} onChange={(e) => run(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && hits[cursor]) saveRecent(q); }}
-                placeholder="Search suits, shirts, chinos…" className="min-w-0 flex-1 text-xl outline-none placeholder:text-neutral-400 md:text-3xl" />
+                placeholder="Search suits, shirts, chinos…" className="min-w-0 flex-1 text-xl outline-none placeholder:text-neutral-500 md:text-3xl" />
               {loading && <Loader2 className="animate-spin" size={20} />}
               <button onClick={onClose} aria-label="Close search" className="p-2"><X size={24} /></button>
             </div>
@@ -62,11 +63,11 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
               <>
                 {recent.length > 0 && (
                   <div className="mt-8">
-                    <h3 className="mb-3 text-[11px] tracking-[0.2em] text-neutral-400">RECENT SEARCHES</h3>
+                    <h3 className="mb-3 text-[11px] tracking-[0.2em] text-neutral-500">RECENT SEARCHES</h3>
                     <div className="flex flex-wrap gap-2">{recent.map((r) => <button key={r} onClick={() => run(r)} className="flex items-center gap-1.5 border border-line px-3 py-1.5 text-sm"><Clock size={13} />{r}</button>)}</div>
                   </div>
                 )}
-                <h3 className="mb-3 mt-8 text-[11px] tracking-[0.2em] text-neutral-400">POPULAR CATEGORIES</h3>
+                <h3 className="mb-3 mt-8 text-[11px] tracking-[0.2em] text-neutral-500">POPULAR CATEGORIES</h3>
                 <div className="flex flex-wrap gap-2">
                   {CATEGORIES.map((c) => <Link key={c.slug} href={`/collections/${c.slug}`} onClick={onClose} className="border border-line px-3 py-1.5 text-sm hover:border-charcoal">{c.label}</Link>)}
                 </div>
@@ -79,11 +80,10 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
                 <li key={h.handle}>
                   <Link href={`/products/${h.handle}`} onClick={() => { saveRecent(q); onClose(); }} onMouseEnter={() => setCursor(i)}
                     className={`flex items-center gap-4 py-3 ${i === cursor ? "bg-ivory" : ""}`} role="option" aria-selected={i === cursor}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={h.image} alt="" className="h-16 w-12 object-cover" />
+                    <Image src={h.image} alt="" width={48} height={64} sizes="48px" className="h-16 w-12 object-cover" />
                     <span className="min-w-0 flex-1"><span className="block truncate text-sm">{h.title}</span><span className="block text-xs capitalize text-neutral-500">{h.category.replaceAll("-", " ")}</span></span>
                     <span className="text-sm">{inr(h.price)}</span>
-                    <ArrowRight size={16} className="text-neutral-400" />
+                    <ArrowRight size={16} className="text-neutral-500" />
                   </Link>
                 </li>
               ))}

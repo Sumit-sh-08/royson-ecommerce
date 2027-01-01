@@ -74,7 +74,7 @@ function SummaryBlock({
 }) {
   return (
     <div className="border border-line bg-white p-5 md:p-6">
-      <h2 className="text-[11px] tracking-[0.2em] text-neutral-400">
+      <h2 className="text-[11px] tracking-[0.2em] text-neutral-500">
         {title.toUpperCase()}
       </h2>
       <div className="mt-4">{children}</div>
@@ -159,7 +159,7 @@ export default async function OrderDetailPage({
         <section className="border border-line bg-white p-5 md:p-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <p className="text-[10px] tracking-[0.2em] text-neutral-400">
+              <p className="text-[10px] tracking-[0.2em] text-neutral-500">
                 ORDER NUMBER
               </p>
               <p className="mt-1 font-serif text-2xl text-charcoal">
@@ -184,7 +184,7 @@ export default async function OrderDetailPage({
           </div>
           <dl className="mt-5 grid gap-4 border-t border-line pt-5 text-sm sm:grid-cols-3">
             <div>
-              <dt className="text-[10px] tracking-[0.16em] text-neutral-400">
+              <dt className="text-[10px] tracking-[0.16em] text-neutral-500">
                 ORDER DATE
               </dt>
               <dd className="mt-1 text-charcoal">
@@ -192,7 +192,7 @@ export default async function OrderDetailPage({
               </dd>
             </div>
             <div>
-              <dt className="text-[10px] tracking-[0.16em] text-neutral-400">
+              <dt className="text-[10px] tracking-[0.16em] text-neutral-500">
                 PAYMENT STATUS
               </dt>
               <dd className="mt-1 text-charcoal">
@@ -200,7 +200,7 @@ export default async function OrderDetailPage({
               </dd>
             </div>
             <div>
-              <dt className="text-[10px] tracking-[0.16em] text-neutral-400">
+              <dt className="text-[10px] tracking-[0.16em] text-neutral-500">
                 TOTAL
               </dt>
               <dd className="mt-1 font-medium text-charcoal">
@@ -212,7 +212,7 @@ export default async function OrderDetailPage({
 
         <section className="border border-line bg-white">
           <div className="border-b border-line px-5 py-4 md:px-6">
-            <h2 className="text-[11px] tracking-[0.2em] text-neutral-400">
+            <h2 className="text-[11px] tracking-[0.2em] text-neutral-500">
               ITEMS ({order.lineItems.reduce((sum, item) => sum + item.quantity, 0)})
             </h2>
           </div>

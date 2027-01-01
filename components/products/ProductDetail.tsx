@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Heart, Minus, Plus, Maximize2, Ruler, ChevronLeft, ChevronRight } from "lucide-react";
 import { inr, type Product } from "@/types/commerce";
 import { useStore } from "@/components/providers/StoreProvider";
@@ -52,8 +53,7 @@ export function ProductDetail({ product, related, all, whatsappUrl = null, busin
         <div>
           <div className="relative aspect-[3/4] cursor-zoom-in overflow-hidden bg-ivory" onMouseMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); setOrigin(`${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`); }}
             onMouseEnter={() => setZoom(true)} onMouseLeave={() => setZoom(false)} onClick={() => setImgIdx(imgIdx)} role="img" aria-label={product.images[imgIdx]?.alt}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={product.images[imgIdx]?.url} alt={product.images[imgIdx]?.alt || product.title} className="h-full w-full object-cover transition-transform duration-300" style={{ transform: zoom ? "scale(1.8)" : "scale(1)", transformOrigin: origin }} />
+            <Image src={product.images[imgIdx]?.url || ""} alt={product.images[imgIdx]?.alt || product.title} fill priority sizes="(max-width: 768px) 100vw, 50vw" className="object-cover transition-transform duration-300" style={{ transform: zoom ? "scale(1.8)" : "scale(1)", transformOrigin: origin }} />
             <button onClick={(e) => { e.stopPropagation(); setImgIdx((imgIdx + 1) % product.images.length); }} aria-label="Next image" className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90"><ChevronRight size={18} /></button>
             <button onClick={(e) => { e.stopPropagation(); setImgIdx((imgIdx - 1 + product.images.length) % product.images.length); }} aria-label="Previous image" className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90"><ChevronLeft size={18} /></button>
             <span className="absolute bottom-3 right-3 flex items-center gap-1 bg-white/90 px-2.5 py-1.5 text-[10px] tracking-[0.12em]"><Maximize2 size={12} /> {imgIdx + 1}/{product.images.length}</span>
@@ -61,8 +61,7 @@ export function ProductDetail({ product, related, all, whatsappUrl = null, busin
           <div className="mt-3 flex gap-3">
             {product.images.map((im, i) => (
               <button key={`${im.url}-${i}`} onClick={() => setImgIdx(i)} aria-label={`View image ${i + 1}`} aria-pressed={i === imgIdx} className={`relative h-24 w-[72px] overflow-hidden bg-ivory ${i === imgIdx ? "ring-2 ring-charcoal" : ""}`}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={im.url} alt="" className="h-full w-full object-cover" loading="lazy" />
+                <Image src={im.url} alt="" fill sizes="72px" className="object-cover" />
               </button>
             ))}
           </div>
@@ -72,7 +71,7 @@ export function ProductDetail({ product, related, all, whatsappUrl = null, busin
         <div className="lg:sticky lg:top-24 lg:h-fit">
           <h1 className="font-serif text-3xl leading-tight md:text-4xl">{product.title}</h1>
           <p className="mt-3 text-lg">{inr(variant?.price ?? product.price)}
-            {(variant?.compareAtPrice ?? product.compareAtPrice) && <span className="ml-3 text-base text-neutral-400 line-through">{inr((variant?.compareAtPrice ?? product.compareAtPrice)!)}</span>}
+            {(variant?.compareAtPrice ?? product.compareAtPrice) && <span className="ml-3 text-base text-neutral-500 line-through">{inr((variant?.compareAtPrice ?? product.compareAtPrice)!)}</span>}
           </p>
           <p className="mt-1 text-xs text-neutral-500">{product.available ? "In stock — ships from India" : "Sold out"}</p>
 

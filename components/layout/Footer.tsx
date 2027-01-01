@@ -21,7 +21,7 @@ export function Footer({ contact }: { contact: PublicContactInfo }) {
           ) : (
             <form className="flex h-12 w-full max-w-[480px] items-center rounded bg-[#1c1c1c] px-4" onSubmit={(e) => { e.preventDefault(); if (email.includes("@")) setDone(true); }}>
               <label htmlFor="newsletter" className="sr-only">Email address</label>
-              <input id="newsletter" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Enter your email" className="min-w-0 flex-1 bg-transparent text-sm placeholder:text-white/40 focus:outline-none" />
+              <input id="newsletter" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Enter your email" className="min-w-0 flex-1 bg-transparent text-sm placeholder:text-white/60" />
               <button className="text-sm hover:underline hover:underline-offset-4">Subscribe</button>
             </form>
           )}
@@ -86,7 +86,7 @@ export function Footer({ contact }: { contact: PublicContactInfo }) {
           <p>India&nbsp;&nbsp;|&nbsp;&nbsp;English</p>
           <div className="flex items-center gap-5 text-[11px] tracking-[0.14em]">
             {[["IG", "Instagram"], ["FB", "Facebook"], ["X", "X (Twitter)"], ["YT", "YouTube"]].map(([short, label]) => (
-              <a key={label} href="#" aria-label={label} onClick={(e) => e.preventDefault()} className="hover:text-white hover:underline hover:underline-offset-4">{short}</a>
+              <a key={label} href="#" aria-label={`${short} — ${label}`} onClick={(e) => e.preventDefault()} className="hover:text-white hover:underline hover:underline-offset-4">{short}</a>
             ))}
           </div>
           <p className="flex gap-4">
@@ -94,7 +94,7 @@ export function Footer({ contact }: { contact: PublicContactInfo }) {
             <Link href="/terms" className="hover:underline">Terms &amp; Conditions</Link>
           </p>
         </div>
-        <p className="pb-6 text-center text-[11px] text-white/40 md:text-left">© {new Date().getFullYear()} {site.legalName}. All rights reserved. Prices in INR. Secure checkout powered by Shopify.</p>
+        <p className="pb-6 text-center text-[11px] text-white/60 md:text-left">© {new Date().getFullYear()} {site.legalName}. All rights reserved. Prices in INR. Secure checkout powered by Shopify.</p>
       </div>
     </footer>
   );

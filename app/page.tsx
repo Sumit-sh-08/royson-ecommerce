@@ -2,6 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, AtSign, Clock, Mail, MapPin, MessageCircle, Phone, Truck, Ruler } from "lucide-react";
 import { HeroScroll } from "@/components/home/HeroScroll";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export const revalidate = 60;
 
@@ -160,10 +163,10 @@ export default function Home() {
               <Link
                 key={title}
                 href={href}
-                aria-label={title}
+                aria-label={`${String(i + 1).padStart(2, "0")} ${title}`}
                 className="group grid grid-cols-[auto_1fr_auto] items-center gap-x-5 border-t border-white/15 px-2 py-6 transition-colors duration-300 last:border-b hover:bg-white/5 md:grid-cols-[64px_1fr_auto] md:gap-x-8 md:px-4 md:py-7"
               >
-                <span className="font-serif text-sm italic text-white/40 md:text-base">
+                <span className="font-serif text-sm italic text-white/60 md:text-base">
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <span className="font-serif text-xl leading-snug transition-opacity duration-300 group-hover:opacity-60 md:text-[28px]">
@@ -183,7 +186,7 @@ export default function Home() {
         <div className="mx-auto grid max-w-[1500px] gap-10 px-5 py-14 md:grid-cols-3 md:px-8">
           {([
             { Icon: MessageCircle, t: "Ask Royson, in person or online", d: "Fit, cloth or occasion — send us a message or drop by the shop.", link: "Message us", href: "/contact" },
-            { Icon: Truck, t: "Tracked delivery & easy returns", d: "Tracked shipping on every order, calculated at secure Shopify checkout.", link: "Learn more", href: "/shipping" },
+            { Icon: Truck, t: "Tracked delivery & easy returns", d: "Tracked shipping on every order, calculated at secure Shopify checkout.", link: "Shipping & returns", href: "/shipping" },
             { Icon: Ruler, t: "Between sizes?", d: "Size up for a tailored drape, down for a relaxed one — our guide walks you through it.", link: "Read the fit guide", href: "/size-guide" },
           ]).map(({ Icon, t, d, link, href }) => (
             <div key={t}>

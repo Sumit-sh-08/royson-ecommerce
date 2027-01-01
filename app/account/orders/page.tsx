@@ -31,7 +31,7 @@ function OrderCard({ order }: { order: OrderSummaryDTO }) {
     <article className="border border-line bg-white">
       <div className="flex flex-col gap-4 border-b border-line px-5 py-4 md:flex-row md:items-center md:justify-between md:px-6">
         <div>
-          <p className="text-[10px] tracking-[0.2em] text-neutral-400">ORDER</p>
+          <p className="text-[10px] tracking-[0.2em] text-neutral-500">ORDER</p>
           <p className="mt-0.5 font-serif text-xl text-charcoal">
             {order.name || `#${order.number}`}
           </p>
@@ -104,7 +104,7 @@ function OrderCard({ order }: { order: OrderSummaryDTO }) {
 
         <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-4">
           <div>
-            <p className="text-[10px] tracking-[0.18em] text-neutral-400">
+            <p className="text-[10px] tracking-[0.18em] text-neutral-500">
               TOTAL
             </p>
             <p className="mt-0.5 text-base font-medium text-charcoal">

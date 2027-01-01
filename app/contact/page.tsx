@@ -18,6 +18,7 @@ export const metadata: Metadata = {
   title: "Contact",
   description:
     "Contact ROYSON client care about sizing, an order, delivery or a return.",
+  alternates: { canonical: "/contact" },
 };
 
 function firstParam(value: string | string[] | undefined): string | undefined {
@@ -61,7 +62,7 @@ export default async function ContactPage({
   return (
     <div className="min-h-screen bg-[#FBFAF7]">
       <div className="mx-auto max-w-[1180px] px-4 pb-24 pt-24 md:px-8 md:pt-28">
-        <p className="text-[11px] tracking-[0.2em] text-neutral-400">
+        <p className="text-[11px] tracking-[0.2em] text-neutral-500">
           <Link href="/" className="hover:underline">
             HOME
           </Link>{" "}
@@ -101,7 +102,7 @@ export default async function ContactPage({
 
           <aside className="space-y-4">
             <section className="border border-line bg-white p-6 md:p-8">
-              <h2 className="text-[11px] tracking-[0.2em] text-neutral-400">
+              <h2 className="text-[11px] tracking-[0.2em] text-neutral-500">
                 CONTACT DETAILS
               </h2>
               {hasContactDetails ? (
@@ -111,11 +112,11 @@ export default async function ContactPage({
                       <Mail
                         size={17}
                         strokeWidth={1.6}
-                        className="mt-0.5 shrink-0 text-neutral-400"
+                        className="mt-0.5 shrink-0 text-neutral-500"
                         aria-hidden="true"
                       />
                       <div className="min-w-0">
-                        <p className="text-[10px] tracking-[0.18em] text-neutral-400">
+                        <p className="text-[10px] tracking-[0.18em] text-neutral-500">
                           EMAIL
                         </p>
                         <a
@@ -132,11 +133,11 @@ export default async function ContactPage({
                       <Phone
                         size={17}
                         strokeWidth={1.6}
-                        className="mt-0.5 shrink-0 text-neutral-400"
+                        className="mt-0.5 shrink-0 text-neutral-500"
                         aria-hidden="true"
                       />
                       <div>
-                        <p className="text-[10px] tracking-[0.18em] text-neutral-400">
+                        <p className="text-[10px] tracking-[0.18em] text-neutral-500">
                           PHONE
                         </p>
                         <a
@@ -153,11 +154,11 @@ export default async function ContactPage({
                       <MessageCircle
                         size={17}
                         strokeWidth={1.6}
-                        className="mt-0.5 shrink-0 text-neutral-400"
+                        className="mt-0.5 shrink-0 text-neutral-500"
                         aria-hidden="true"
                       />
                       <div>
-                        <p className="text-[10px] tracking-[0.18em] text-neutral-400">
+                        <p className="text-[10px] tracking-[0.18em] text-neutral-500">
                           WHATSAPP
                         </p>
                         <a
@@ -176,11 +177,11 @@ export default async function ContactPage({
                       <MapPin
                         size={17}
                         strokeWidth={1.6}
-                        className="mt-0.5 shrink-0 text-neutral-400"
+                        className="mt-0.5 shrink-0 text-neutral-500"
                         aria-hidden="true"
                       />
                       <div>
-                        <p className="text-[10px] tracking-[0.18em] text-neutral-400">
+                        <p className="text-[10px] tracking-[0.18em] text-neutral-500">
                           ADDRESS
                         </p>
                         <address className="mt-1 space-y-0.5 not-italic leading-relaxed text-neutral-700">
@@ -201,11 +202,11 @@ export default async function ContactPage({
                       <Clock
                         size={17}
                         strokeWidth={1.6}
-                        className="mt-0.5 shrink-0 text-neutral-400"
+                        className="mt-0.5 shrink-0 text-neutral-500"
                         aria-hidden="true"
                       />
                       <div>
-                        <p className="text-[10px] tracking-[0.18em] text-neutral-400">
+                        <p className="text-[10px] tracking-[0.18em] text-neutral-500">
                           HOURS
                         </p>
                         <div className="mt-1 space-y-0.5 leading-relaxed text-neutral-700">
@@ -230,7 +231,7 @@ export default async function ContactPage({
                 <ShieldCheck
                   size={17}
                   strokeWidth={1.6}
-                  className="mt-0.5 shrink-0 text-neutral-400"
+                  className="mt-0.5 shrink-0 text-neutral-500"
                   aria-hidden="true"
                 />
                 <span>
